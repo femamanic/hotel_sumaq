@@ -50,7 +50,7 @@ $nombre = $_SESSION["nombre"];
         <a href="habitaciones.php">Habitaciones</a>
         <a href="reservas.php">Reservas</a>
         <a href="pagos.php">Pagos</a>
-        <a href="#">Reportes</a>
+        <a href="reportes.php">Reportes</a>
 
         <?php if ($rol === "Administrador"): ?>
             <a href="#">Empleados</a>
