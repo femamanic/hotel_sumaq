@@ -42,6 +42,7 @@ $rol = $_SESSION["rol"] ?? "Sin rol";
             </div>
         </div>
 
-        <button class="menu-btn" onclick="toggleMenu()">☰</button>
+        <button type="button" class="menu-btn" onclick="toggleMenu()">☰</button>
+
     </div>
 </header>

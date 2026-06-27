@@ -210,6 +210,22 @@ button,
     font-size: 15px;
 }
 
+.btn-secundario,
+.btn-secundario:visited {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--vino);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn-secundario:hover {
+    background: #f4f4f4;
+    color: var(--vino-oscuro);
+    text-decoration: none;
+}
+
 button:hover,
 .btn-secundario:hover,
 .form-boton button:hover {
@@ -260,6 +276,39 @@ label {
 
 .campo-completo {
     grid-column: 1 / -1;
+}
+
+.btn-secundario,
+.btn-secundario:visited {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--vino);
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.btn-secundario:hover {
+    background: #f4f4f4;
+    color: var(--vino-oscuro);
+    text-decoration: none;
+}
+
+.busqueda-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.busqueda-form input {
+    flex: 1;
+    min-width: 240px;
+}
+
+.busqueda-form button,
+.busqueda-form .btn-secundario {
+    height: 42px;
 }
 
 /* ===============================

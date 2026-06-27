@@ -6,10 +6,6 @@ function toggleMenu() {
     }
 }
 
-function confirmarAccion(mensaje) {
-    return confirm(mensaje);
-}
-
 document.addEventListener("DOMContentLoaded", function () {
     const overlay = document.createElement("div");
     overlay.id = "cargandoOverlay";
@@ -26,7 +22,18 @@ document.addEventListener("DOMContentLoaded", function () {
     const formularios = document.querySelectorAll("form");
 
     formularios.forEach(function (formulario) {
-        formulario.addEventListener("submit", function () {
+        formulario.addEventListener("submit", function (event) {
+            const mensajeConfirmacion = formulario.getAttribute("data-confirm");
+
+            if (mensajeConfirmacion) {
+                const confirmado = confirm(mensajeConfirmacion);
+
+                if (!confirmado) {
+                    event.preventDefault();
+                    return;
+                }
+            }
+
             overlay.classList.add("mostrar-loader");
 
             const boton = formulario.querySelector("button[type='submit']");
