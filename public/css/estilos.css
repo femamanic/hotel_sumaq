@@ -340,3 +340,35 @@ th {
     text-align: center;
     color: #777;
 }
+
+.estado.disponible {
+    background: #198754;
+}
+
+.estado.ocupada {
+    background: #dc3545;
+}
+
+.estado.reservada {
+    background: #0d6efd;
+}
+
+.estado.limpieza {
+    background: #20c997;
+}
+
+.estado.mantenimiento {
+    background: #fd7e14;
+}
+
+.btn-tabla.disponible {
+    background: #198754;
+}
+
+.btn-tabla.limpieza {
+    background: #20c997;
+}
+
+.btn-tabla.mantenimiento {
+    background: #fd7e14;
+}
