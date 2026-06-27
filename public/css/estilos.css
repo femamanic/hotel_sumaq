@@ -397,3 +397,11 @@ th {
     color: #777;
     font-size: 13px;
 }
+
+.estado.pagado {
+    background: #198754;
+}
+
+.estado.reembolsado {
+    background: #6c757d;
+}
