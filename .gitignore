@@ -1,0 +1,17 @@
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+
+# Configuración local
+.env
+
+# Dependencias futuras
+node_modules/
+vendor/
+
+# Archivos temporales
+*.log
+*.tmp
+
+# Base de datos exportada temporal
+*.sql.bak
