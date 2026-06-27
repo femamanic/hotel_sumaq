@@ -405,3 +405,15 @@ th {
 .estado.reembolsado {
     background: #6c757d;
 }
+
+.estado.pagado {
+    background: #198754;
+}
+
+.estado.reembolsado {
+    background: #6c757d;
+}
+
+.btn-tabla.pagar {
+    background: #198754;
+}

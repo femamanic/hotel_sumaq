@@ -34,7 +34,7 @@ $sqlReservas = "SELECT
 
 $reservas = $pdo->query($sqlReservas)->fetchAll(PDO::FETCH_ASSOC);
 
-/* Búsqueda de pagos */
+/* Consulta y búsqueda de pagos */
 if ($buscar !== "") {
 
     $sqlPagos = "SELECT 
@@ -149,7 +149,11 @@ $totalPendientes = $pdo->query("SELECT COUNT(*) FROM pagos WHERE estado = 'Pendi
     <p class="subtitulo">Registro de cobros, descuentos, métodos de pago y generación de boletas.</p>
 
     <?php if ($mensaje === "registrado"): ?>
-        <div class="alerta-exito">Pago registrado y boleta generada correctamente.</div>
+        <div class="alerta-exito">Pago registrado correctamente.</div>
+    <?php endif; ?>
+
+    <?php if ($mensaje === "pagado"): ?>
+        <div class="alerta-exito">Pago pendiente marcado como pagado correctamente. Se generó la boleta correspondiente.</div>
     <?php endif; ?>
 
     <?php if ($mensaje === "reembolsado"): ?>
@@ -299,8 +303,6 @@ $totalPendientes = $pdo->query("SELECT COUNT(*) FROM pagos WHERE estado = 'Pendi
                 <?php foreach ($pagos as $pago): ?>
 
                     <?php
-                        $claseEstado = "";
-
                         if ($pago["estado"] === "Pagado") {
                             $claseEstado = "pagado";
                         } elseif ($pago["estado"] === "Pendiente") {
@@ -313,7 +315,9 @@ $totalPendientes = $pdo->query("SELECT COUNT(*) FROM pagos WHERE estado = 'Pendi
                     <tr>
                         <td><?php echo $pago["id_pago"]; ?></td>
 
-                        <td><?php echo htmlspecialchars($pago["numero_boleta"] ?? "Sin boleta"); ?></td>
+                        <td>
+                            <?php echo htmlspecialchars($pago["numero_boleta"] ?? "Sin boleta"); ?>
+                        </td>
 
                         <td>#<?php echo $pago["id_reserva"]; ?></td>
 
@@ -340,7 +344,24 @@ $totalPendientes = $pdo->query("SELECT COUNT(*) FROM pagos WHERE estado = 'Pendi
                         <td><?php echo htmlspecialchars($pago["fecha_pago"]); ?></td>
 
                         <td>
-                            <?php if ($pago["estado"] === "Pagado"): ?>
+
+                            <?php if ($pago["estado"] === "Pendiente"): ?>
+
+                                <form action="app/controllers/PagoController.php"
+                                      method="POST"
+                                      class="form-inline"
+                                      onsubmit="return confirm('¿Confirmar este pago como pagado?');">
+
+                                    <input type="hidden" name="accion" value="marcar_pagado">
+                                    <input type="hidden" name="id_pago" value="<?php echo $pago["id_pago"]; ?>">
+
+                                    <button type="submit" class="btn-tabla pagar">
+                                        Marcar pagado
+                                    </button>
+
+                                </form>
+
+                            <?php elseif ($pago["estado"] === "Pagado"): ?>
 
                                 <form action="app/controllers/PagoController.php"
                                       method="POST"
@@ -361,6 +382,7 @@ $totalPendientes = $pdo->query("SELECT COUNT(*) FROM pagos WHERE estado = 'Pendi
                                 <span class="texto-suave">Sin acciones</span>
 
                             <?php endif; ?>
+
                         </td>
                     </tr>
 

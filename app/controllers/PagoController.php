@@ -9,10 +9,23 @@ if (!isset($_SESSION["id_usuario"])) {
 
 require_once "../config/database.php";
 
+/*
+    Función para generar un número de boleta único
+    usando la fecha actual y el ID del pago.
+*/
+function generarNumeroBoleta($id_pago) {
+    return "BOL-" . date("Ymd") . "-" . str_pad($id_pago, 5, "0", STR_PAD_LEFT);
+}
+
 $accion = $_POST["accion"] ?? "";
 
 try {
 
+    /*
+        Registrar un nuevo pago.
+        Si el estado es Pagado, también se genera una boleta.
+        Si el estado es Pendiente, la boleta se genera luego al marcarlo como Pagado.
+    */
     if ($accion === "registrar") {
 
         $id_reserva = intval($_POST["id_reserva"] ?? 0);
@@ -37,6 +50,18 @@ try {
         }
 
         $monto_final = $monto_total - $descuento;
+
+        /*
+            Verificar que la reserva exista antes de registrar el pago.
+        */
+        $sqlReserva = "SELECT COUNT(*) FROM reservas WHERE id_reserva = :id_reserva";
+        $stmtReserva = $pdo->prepare($sqlReserva);
+        $stmtReserva->execute([":id_reserva" => $id_reserva]);
+
+        if ($stmtReserva->fetchColumn() == 0) {
+            header("Location: ../../pagos.php?mensaje=error");
+            exit;
+        }
 
         $pdo->beginTransaction();
 
@@ -70,26 +95,32 @@ try {
 
         $id_pago = $pdo->lastInsertId();
 
-        $numero_boleta = "BOL-" . date("Ymd") . "-" . str_pad($id_pago, 5, "0", STR_PAD_LEFT);
+        /*
+            Solo se genera boleta si el pago ya está confirmado como Pagado.
+        */
+        if ($estado === "Pagado") {
 
-        $sqlBoleta = "INSERT INTO boletas(
-                        id_pago,
-                        numero_boleta,
-                        total
-                      )
-                      VALUES(
-                        :id_pago,
-                        :numero_boleta,
-                        :total
-                      )";
+            $numero_boleta = generarNumeroBoleta($id_pago);
 
-        $stmtBoleta = $pdo->prepare($sqlBoleta);
+            $sqlBoleta = "INSERT INTO boletas(
+                            id_pago,
+                            numero_boleta,
+                            total
+                          )
+                          VALUES(
+                            :id_pago,
+                            :numero_boleta,
+                            :total
+                          )";
 
-        $stmtBoleta->execute([
-            ":id_pago" => $id_pago,
-            ":numero_boleta" => $numero_boleta,
-            ":total" => $monto_final
-        ]);
+            $stmtBoleta = $pdo->prepare($sqlBoleta);
+
+            $stmtBoleta->execute([
+                ":id_pago" => $id_pago,
+                ":numero_boleta" => $numero_boleta,
+                ":total" => $monto_final
+            ]);
+        }
 
         $pdo->commit();
 
@@ -97,6 +128,85 @@ try {
         exit;
     }
 
+    /*
+        Cambiar un pago Pendiente a Pagado.
+        En este momento se genera la boleta si aún no existe.
+    */
+    if ($accion === "marcar_pagado") {
+
+        $id_pago = intval($_POST["id_pago"] ?? 0);
+
+        if ($id_pago <= 0) {
+            header("Location: ../../pagos.php?mensaje=error");
+            exit;
+        }
+
+        $sqlBuscar = "SELECT id_pago, monto_final
+                      FROM pagos
+                      WHERE id_pago = :id_pago
+                      AND estado = 'Pendiente'";
+
+        $stmtBuscar = $pdo->prepare($sqlBuscar);
+        $stmtBuscar->execute([":id_pago" => $id_pago]);
+
+        $pago = $stmtBuscar->fetch(PDO::FETCH_ASSOC);
+
+        if (!$pago) {
+            header("Location: ../../pagos.php?mensaje=error");
+            exit;
+        }
+
+        $pdo->beginTransaction();
+
+        $sqlActualizar = "UPDATE pagos
+                          SET estado = 'Pagado'
+                          WHERE id_pago = :id_pago";
+
+        $stmtActualizar = $pdo->prepare($sqlActualizar);
+        $stmtActualizar->execute([":id_pago" => $id_pago]);
+
+        /*
+            Verificar si el pago ya tenía boleta.
+            Si no tenía, se crea una nueva boleta.
+        */
+        $sqlExisteBoleta = "SELECT COUNT(*) FROM boletas WHERE id_pago = :id_pago";
+        $stmtExisteBoleta = $pdo->prepare($sqlExisteBoleta);
+        $stmtExisteBoleta->execute([":id_pago" => $id_pago]);
+
+        if ($stmtExisteBoleta->fetchColumn() == 0) {
+
+            $numero_boleta = generarNumeroBoleta($id_pago);
+
+            $sqlBoleta = "INSERT INTO boletas(
+                            id_pago,
+                            numero_boleta,
+                            total
+                          )
+                          VALUES(
+                            :id_pago,
+                            :numero_boleta,
+                            :total
+                          )";
+
+            $stmtBoleta = $pdo->prepare($sqlBoleta);
+
+            $stmtBoleta->execute([
+                ":id_pago" => $id_pago,
+                ":numero_boleta" => $numero_boleta,
+                ":total" => $pago["monto_final"]
+            ]);
+        }
+
+        $pdo->commit();
+
+        header("Location: ../../pagos.php?mensaje=pagado");
+        exit;
+    }
+
+    /*
+        Reembolsar un pago.
+        Solo se puede reembolsar si el pago está en estado Pagado.
+    */
     if ($accion === "reembolsar") {
 
         $id_pago = intval($_POST["id_pago"] ?? 0);
@@ -113,6 +223,7 @@ try {
 
         $stmtBuscar = $pdo->prepare($sqlBuscar);
         $stmtBuscar->execute([":id_pago" => $id_pago]);
+
         $pago = $stmtBuscar->fetch(PDO::FETCH_ASSOC);
 
         if (!$pago) {
