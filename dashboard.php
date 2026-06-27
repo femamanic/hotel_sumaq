@@ -46,7 +46,7 @@ $nombre = $_SESSION["nombre"];
     <aside id="sidebar" class="sidebar">
 
         <a href="dashboard.php">Inicio</a>
-        <a href="#">Clientes</a>
+        <a href="clientes.php">Clientes</a>
         <a href="#">Habitaciones</a>
         <a href="#">Reservas</a>
         <a href="#">Pagos</a>
