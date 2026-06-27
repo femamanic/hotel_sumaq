@@ -490,6 +490,211 @@ label {
 }
 
 /* ===============================
+        TARJETAS DE HABITACIONES
+================================ */
+
+.habitaciones-panel {
+    background: #f7f7f7;
+    border: none;
+    box-shadow: none;
+}
+
+.habitaciones-encabezado {
+    margin-bottom: 20px;
+}
+
+.habitaciones-encabezado h2 {
+    margin: 0;
+    color: var(--vino);
+}
+
+.habitaciones-encabezado p {
+    margin: 6px 0 0;
+    color: #666;
+}
+
+.piso-seccion {
+    margin-bottom: 34px;
+}
+
+.piso-titulo {
+    font-size: 34px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    margin: 10px 0 22px;
+    color: #222;
+    text-transform: uppercase;
+}
+
+.habitaciones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
+}
+
+.habitacion-card {
+    background: #ffffff;
+    border: 1px solid #bfbfbf;
+    border-radius: 8px;
+    overflow: hidden;
+    min-height: 160px;
+}
+
+.habitacion-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 16px 16px 10px;
+}
+
+.habitacion-info h3 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: 1px;
+}
+
+.habitacion-info p {
+    margin: 4px 0 0;
+    font-size: 15px;
+}
+
+.habitacion-info small {
+    display: block;
+    margin-top: 4px;
+    color: #666;
+}
+
+.habitacion-icono {
+    font-size: 42px;
+}
+
+.habitacion-icono.disponible {
+    color: #33a000;
+}
+
+.habitacion-icono.ocupada,
+.habitacion-icono.reservada {
+    color: var(--vino);
+}
+
+.habitacion-icono.limpieza {
+    color: #3b6ea8;
+}
+
+.habitacion-icono.mantenimiento {
+    color: #8a5a2b;
+}
+
+.habitacion-estado {
+    margin: 0 8px;
+    padding: 6px;
+    text-align: center;
+    color: white;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.habitacion-estado.disponible {
+    background: #33a000;
+}
+
+.habitacion-estado.ocupada {
+    background: var(--vino);
+}
+
+.habitacion-estado.reservada {
+    background: #315f95;
+}
+
+.habitacion-estado.limpieza {
+    background: #3b6ea8;
+}
+
+.habitacion-estado.mantenimiento {
+    background: #8a5a2b;
+}
+
+.habitacion-card-footer {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    border-top: 1px solid #d0d0d0;
+}
+
+.habitacion-precio,
+.habitacion-acciones {
+    padding: 8px;
+    text-align: center;
+}
+
+.habitacion-precio {
+    border-right: 1px solid #d0d0d0;
+    font-size: 17px;
+    font-weight: bold;
+}
+
+.habitacion-acciones {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+}
+
+.btn-card {
+    min-height: 30px;
+    height: auto;
+    padding: 5px 10px;
+    font-size: 13px;
+    border-radius: 6px;
+    border: 1px solid #bfbfbf;
+    background: #ffffff;
+    color: #222;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-card:hover {
+    background: #f1f1f1;
+}
+
+.btn-card.deshabilitado {
+    background: #d6d6d6;
+    color: #777;
+    cursor: not-allowed;
+}
+
+.habitacion-admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    border-top: 1px solid #d0d0d0;
+    justify-content: center;
+}
+
+.btn-mini {
+    height: 30px;
+    padding: 0 9px;
+    font-size: 12px;
+    border-radius: 6px;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+.btn-mini.disponible {
+    background: #198754;
+}
+
+.btn-mini.limpieza {
+    background: #3b6ea8;
+}
+
+.btn-mini.mantenimiento {
+    background: #8a5a2b;
+}
+
+/* ===============================
         TABLAS
 ================================ */
 
@@ -800,5 +1005,22 @@ a:focus {
 
     .login-card {
         padding: 35px 28px;
+    }
+
+    .habitaciones-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .piso-titulo {
+        font-size: 28px;
+    }
+
+    .habitacion-card-footer {
+        grid-template-columns: 1fr;
+    }
+
+    .habitacion-precio {
+        border-right: none;
+        border-bottom: 1px solid #d0d0d0;
     }
 }
