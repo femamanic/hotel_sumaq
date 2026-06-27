@@ -1,8 +1,4 @@
-<script>
-    function toggleMenu() {
-        document.getElementById("sidebar").classList.toggle("mostrar");
-    }
-</script>
+<script src="public/js/app.js"></script>
 
 </body>
 </html>
