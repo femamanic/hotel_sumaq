@@ -289,7 +289,141 @@ Después de realizar la prueba, se recomienda eliminar el archivo `test_conexion
 
 ---
 
-### 7. Abrir el sistema
+### 7. Creación de usuarios iniciales
+
+Por seguridad, el sistema no incluye contraseñas fijas en el código fuente ni en el archivo SQL principal. Después de importar la base de datos, se debe crear al menos un usuario inicial para poder acceder al sistema.
+
+Las cuentas de acceso se almacenan en la tabla `usuarios`, mientras que los roles disponibles se almacenan en la tabla `roles`.
+
+La contraseña no se guarda en texto plano. Antes de almacenarse, se cifra mediante la función `password_hash()` de PHP. Luego, durante el inicio de sesión, el sistema valida la contraseña mediante `password_verify()`.
+
+Para crear usuarios iniciales durante la instalación local, se puede crear temporalmente un archivo llamado:
+
+```text
+crear_usuarios.php
+```
+
+Este archivo debe ubicarse en la raíz del proyecto:
+
+```text
+hotel_sumaq/crear_usuarios.php
+```
+
+Contenido sugerido del archivo temporal:
+
+```php
+<?php
+
+require_once "app/config/database.php";
+
+$mensaje = "";
+
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $nombre = trim($_POST["nombre"] ?? "");
+    $usuario = trim($_POST["usuario"] ?? "");
+    $clave = $_POST["clave"] ?? "";
+    $rolNombre = $_POST["rol"] ?? "";
+
+    if ($nombre === "" || $usuario === "" || $clave === "" || $rolNombre === "") {
+        $mensaje = "Todos los campos son obligatorios.";
+    } else {
+        try {
+            $stmtRol = $pdo->prepare("SELECT id_rol FROM roles WHERE nombre = :rol");
+            $stmtRol->execute([":rol" => $rolNombre]);
+            $rol = $stmtRol->fetch(PDO::FETCH_ASSOC);
+
+            if (!$rol) {
+                $mensaje = "El rol seleccionado no existe.";
+            } else {
+                $stmtExiste = $pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE usuario = :usuario");
+                $stmtExiste->execute([":usuario" => $usuario]);
+                $existe = $stmtExiste->fetchColumn();
+
+                if ($existe > 0) {
+                    $mensaje = "El nombre de usuario ya existe.";
+                } else {
+                    $claveCifrada = password_hash($clave, PASSWORD_DEFAULT);
+
+                    $stmt = $pdo->prepare("
+                        INSERT INTO usuarios(nombre, usuario, clave, id_rol, estado)
+                        VALUES (:nombre, :usuario, :clave, :id_rol, 'Activo')
+                    ");
+
+                    $stmt->execute([
+                        ":nombre" => $nombre,
+                        ":usuario" => $usuario,
+                        ":clave" => $claveCifrada,
+                        ":id_rol" => $rol["id_rol"]
+                    ]);
+
+                    $mensaje = "Usuario creado correctamente.";
+                }
+            }
+        } catch (PDOException $e) {
+            $mensaje = "Error al crear el usuario.";
+        }
+    }
+}
+
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Crear usuario inicial</title>
+</head>
+<body>
+
+    <h2>Crear usuario inicial</h2>
+
+    <?php if ($mensaje !== ""): ?>
+        <p><?php echo htmlspecialchars($mensaje); ?></p>
+    <?php endif; ?>
+
+    <form method="POST">
+        <label>Nombre completo:</label><br>
+        <input type="text" name="nombre" required><br><br>
+
+        <label>Usuario:</label><br>
+        <input type="text" name="usuario" required><br><br>
+
+        <label>Contraseña:</label><br>
+        <input type="password" name="clave" required><br><br>
+
+        <label>Rol:</label><br>
+        <select name="rol" required>
+            <option value="Administrador">Administrador</option>
+            <option value="Recepcionista">Recepcionista</option>
+        </select><br><br>
+
+        <button type="submit">Crear usuario</button>
+    </form>
+
+</body>
+</html>
+```
+
+Luego se debe ejecutar desde el navegador:
+
+```text
+http://localhost/hotel_sumaq/crear_usuarios.php
+```
+
+Desde ese formulario se puede crear un usuario administrador o recepcionista, definiendo el nombre, usuario y contraseña que correspondan.
+
+Después de crear los usuarios necesarios, el archivo `crear_usuarios.php` debe eliminarse del proyecto por seguridad.
+
+También se recomienda agregar este archivo al `.gitignore` para evitar subirlo al repositorio:
+
+```gitignore
+crear_usuarios.php
+test_conexion.php
+```
+
+---
+
+### 8. Abrir el sistema
 
 Ingresar desde el navegador a:
 
@@ -297,25 +431,7 @@ Ingresar desde el navegador a:
 http://localhost/hotel_sumaq/
 ```
 
----
-
-## Usuarios de prueba
-
-El sistema cuenta con dos usuarios principales de prueba:
-
-```text
-Usuario: admin
-Contraseña: 1234
-Rol: Administrador
-```
-
-```text
-Usuario: recep
-Contraseña: 1234
-Rol: Recepcionista
-```
-
-En desarrollo, estos usuarios fueron generados con contraseñas cifradas mediante `password_hash()`. Por seguridad, no se recomienda dejar archivos temporales de creación de usuarios dentro del proyecto final.
+Luego iniciar sesión con el usuario y contraseña creados previamente.
 
 ---
 
