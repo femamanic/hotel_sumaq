@@ -137,14 +137,14 @@ require_once "app/views/includes/sidebar.php";
             <?php endif; ?>
 
             <div>
-                <label>Número</label>
-                <input type="text" name="numero" required
-                       value="<?php echo htmlspecialchars($habitacionEditar["numero"] ?? ""); ?>">
+                <label for="numero">Número</label>
+                <input type="text" id="numero" name="numero" required
+                        value="<?php echo htmlspecialchars($habitacionEditar["numero"] ?? ""); ?>">
             </div>
 
             <div>
-                <label>Tipo</label>
-                <select name="tipo" required>
+                <label for="tipo">Tipo</label>
+                <select id="tipo" name="tipo" required>
                     <?php
                     $tipoActual = $habitacionEditar["tipo"] ?? "";
                     $tipos = ["Simple", "Doble", "Matrimonial", "Suite"];
@@ -158,20 +158,20 @@ require_once "app/views/includes/sidebar.php";
             </div>
 
             <div>
-                <label>Capacidad</label>
-                <input type="number" name="capacidad" min="1" required
+                <label for="capacidad">Capacidad</label>
+                <input type="number" id="capacidad" name="capacidad" min="1" required
                        value="<?php echo htmlspecialchars($habitacionEditar["capacidad"] ?? "1"); ?>">
             </div>
 
             <div>
-                <label>Precio por noche</label>
-                <input type="number" name="precio_noche" step="0.01" min="0" required
+                <label for="precio_noche">Precio por noche</label>
+                <input type="number" id="precio_noche" name="precio_noche" step="0.01" min="0" required
                        value="<?php echo htmlspecialchars($habitacionEditar["precio_noche"] ?? "0.00"); ?>">
             </div>
 
             <div>
-                <label>Estado</label>
-                <select name="estado" required>
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" required>
                     <?php
                     $estadoActual = $habitacionEditar["estado"] ?? "Disponible";
                     $estados = ["Disponible", "Ocupada", "Reservada", "Limpieza", "Mantenimiento"];
@@ -206,7 +206,7 @@ require_once "app/views/includes/sidebar.php";
 
         <form method="GET" action="habitaciones.php" class="busqueda-form">
 
-            <input type="text" name="buscar" placeholder="Buscar por número, tipo o estado"
+            <input type="text" id="buscar" name="buscar" placeholder="Buscar por número, tipo o estado"
                    value="<?php echo htmlspecialchars($buscar); ?>">
 
             <button type="submit">Buscar</button>
@@ -242,7 +242,13 @@ require_once "app/views/includes/sidebar.php";
 
                                 $icono = "🛏️";
 
-                                if ($estadoOriginal === "Limpieza") {
+                                if ($estadoOriginal === "Disponible") {
+                                    $icono = "✅";
+                                } elseif ($estadoOriginal === "Ocupada") {
+                                    $icono = "🛏️";
+                                } elseif ($estadoOriginal === "Reservada") {
+                                    $icono = "📌";
+                                } elseif ($estadoOriginal === "Limpieza") {
                                     $icono = "🧹";
                                 } elseif ($estadoOriginal === "Mantenimiento") {
                                     $icono = "🛠️";

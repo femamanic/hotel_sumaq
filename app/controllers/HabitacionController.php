@@ -9,7 +9,21 @@ if (!isset($_SESSION["id_usuario"])) {
 
 require_once "../config/database.php";
 
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../../habitaciones.php?mensaje=error");
+    exit;
+}
+
+function redirigirHabitacion($mensaje)
+{
+    header("Location: ../../habitaciones.php?mensaje=" . $mensaje);
+    exit;
+}
+
 $accion = $_POST["accion"] ?? "";
+
+$tiposPermitidos = ["Simple", "Doble", "Matrimonial", "Suite"];
+$estadosPermitidos = ["Disponible", "Ocupada", "Reservada", "Limpieza", "Mantenimiento"];
 
 try {
 
@@ -21,18 +35,28 @@ try {
         $precio_noche = floatval($_POST["precio_noche"] ?? 0);
         $estado = trim($_POST["estado"] ?? "Disponible");
 
-        if ($numero === "" || $tipo === "" || $capacidad <= 0 || $precio_noche < 0) {
-            header("Location: ../../habitaciones.php?mensaje=error");
-            exit;
+        if (
+            $numero === "" ||
+            $tipo === "" ||
+            $capacidad <= 0 ||
+            $precio_noche < 0 ||
+            !in_array($tipo, $tiposPermitidos, true) ||
+            !in_array($estado, $estadosPermitidos, true)
+        ) {
+            redirigirHabitacion("error");
         }
 
-        $sqlVerificar = "SELECT COUNT(*) FROM habitaciones WHERE numero = :numero";
+        $sqlVerificar = "SELECT COUNT(*) 
+                         FROM habitaciones 
+                         WHERE numero = :numero";
+
         $stmtVerificar = $pdo->prepare($sqlVerificar);
-        $stmtVerificar->execute([":numero" => $numero]);
+        $stmtVerificar->execute([
+            ":numero" => $numero
+        ]);
 
         if ($stmtVerificar->fetchColumn() > 0) {
-            header("Location: ../../habitaciones.php?mensaje=duplicado");
-            exit;
+            redirigirHabitacion("duplicado");
         }
 
         $sql = "INSERT INTO habitaciones(numero, tipo, capacidad, precio_noche, estado)
@@ -48,8 +72,7 @@ try {
             ":estado" => $estado
         ]);
 
-        header("Location: ../../habitaciones.php?mensaje=registrado");
-        exit;
+        redirigirHabitacion("registrado");
     }
 
     if ($accion === "actualizar") {
@@ -61,12 +84,20 @@ try {
         $precio_noche = floatval($_POST["precio_noche"] ?? 0);
         $estado = trim($_POST["estado"] ?? "Disponible");
 
-        if ($id_habitacion <= 0 || $numero === "" || $tipo === "" || $capacidad <= 0 || $precio_noche < 0) {
-            header("Location: ../../habitaciones.php?mensaje=error");
-            exit;
+        if (
+            $id_habitacion <= 0 ||
+            $numero === "" ||
+            $tipo === "" ||
+            $capacidad <= 0 ||
+            $precio_noche < 0 ||
+            !in_array($tipo, $tiposPermitidos, true) ||
+            !in_array($estado, $estadosPermitidos, true)
+        ) {
+            redirigirHabitacion("error");
         }
 
-        $sqlVerificar = "SELECT COUNT(*) FROM habitaciones
+        $sqlVerificar = "SELECT COUNT(*) 
+                         FROM habitaciones
                          WHERE numero = :numero
                          AND id_habitacion != :id_habitacion";
 
@@ -78,8 +109,7 @@ try {
         ]);
 
         if ($stmtVerificar->fetchColumn() > 0) {
-            header("Location: ../../habitaciones.php?mensaje=duplicado");
-            exit;
+            redirigirHabitacion("duplicado");
         }
 
         $sql = "UPDATE habitaciones
@@ -101,8 +131,7 @@ try {
             ":id_habitacion" => $id_habitacion
         ]);
 
-        header("Location: ../../habitaciones.php?mensaje=actualizado");
-        exit;
+        redirigirHabitacion("actualizado");
     }
 
     if ($accion === "cambiar_estado") {
@@ -110,11 +139,11 @@ try {
         $id_habitacion = intval($_POST["id_habitacion"] ?? 0);
         $estado = trim($_POST["estado"] ?? "");
 
-        $estadosPermitidos = ["Disponible", "Ocupada", "Reservada", "Limpieza", "Mantenimiento"];
-
-        if ($id_habitacion <= 0 || !in_array($estado, $estadosPermitidos)) {
-            header("Location: ../../habitaciones.php?mensaje=error");
-            exit;
+        if (
+            $id_habitacion <= 0 ||
+            !in_array($estado, $estadosPermitidos, true)
+        ) {
+            redirigirHabitacion("error");
         }
 
         $sql = "UPDATE habitaciones
@@ -128,8 +157,7 @@ try {
             ":id_habitacion" => $id_habitacion
         ]);
 
-        header("Location: ../../habitaciones.php?mensaje=estado");
-        exit;
+        redirigirHabitacion("estado");
     }
 
     if ($accion === "mantenimiento") {
@@ -137,8 +165,7 @@ try {
         $id_habitacion = intval($_POST["id_habitacion"] ?? 0);
 
         if ($id_habitacion <= 0) {
-            header("Location: ../../habitaciones.php?mensaje=error");
-            exit;
+            redirigirHabitacion("error");
         }
 
         $pdo->beginTransaction();
@@ -158,16 +185,17 @@ try {
                           WHERE id_habitacion = :id_habitacion";
 
         $stmtHabitacion = $pdo->prepare($sqlHabitacion);
-        $stmtHabitacion->execute([":id_habitacion" => $id_habitacion]);
+
+        $stmtHabitacion->execute([
+            ":id_habitacion" => $id_habitacion
+        ]);
 
         $pdo->commit();
 
-        header("Location: ../../habitaciones.php?mensaje=mantenimiento");
-        exit;
+        redirigirHabitacion("mantenimiento");
     }
 
-    header("Location: ../../habitaciones.php?mensaje=error");
-    exit;
+    redirigirHabitacion("error");
 
 } catch (PDOException $e) {
 
@@ -175,6 +203,6 @@ try {
         $pdo->rollBack();
     }
 
-    header("Location: ../../habitaciones.php?mensaje=error");
-    exit;
+    redirigirHabitacion("error");
+
 }

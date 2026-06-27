@@ -13,6 +13,7 @@ $tituloPagina = "Gestión de Reservas";
 
 $mensaje = $_GET["mensaje"] ?? "";
 $buscar = $_GET["buscar"] ?? "";
+$habitacionSeleccionada = $_GET["id_habitacion"] ?? "";
 
 $rol = $_SESSION["rol"];
 $nombreUsuario = $_SESSION["nombre"];
@@ -94,8 +95,6 @@ require_once "app/views/includes/sidebar.php";
 
 ?>
 
-
-
 <main class="contenido">
 
     <h1>Reservas</h1>
@@ -159,15 +158,20 @@ require_once "app/views/includes/sidebar.php";
 
     <section class="panel">
 
-        <h2>Nueva Reserva</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Nueva Reserva</h2>
+                <p>Registre una nueva estadía seleccionando cliente, habitación, fechas y cantidad de personas.</p>
+            </div>
+        </div>
 
         <form action="app/controllers/ReservaController.php" method="POST" class="form-grid">
 
             <input type="hidden" name="accion" value="registrar">
 
             <div>
-                <label>Cliente</label>
-                <select name="id_cliente" required>
+                <label for="id_cliente">Cliente</label>
+                <select id="id_cliente" name="id_cliente" required>
                     <option value="">Seleccione cliente</option>
 
                     <?php foreach ($clientes as $cliente): ?>
@@ -180,12 +184,13 @@ require_once "app/views/includes/sidebar.php";
             </div>
 
             <div>
-                <label>Habitación</label>
-                <select name="id_habitacion" required>
+                <label for="id_habitacion">Habitación</label>
+                <select id="id_habitacion" name="id_habitacion" required>
                     <option value="">Seleccione habitación</option>
 
                     <?php foreach ($habitaciones as $habitacion): ?>
-                        <option value="<?php echo $habitacion["id_habitacion"]; ?>">
+                        <option value="<?php echo $habitacion["id_habitacion"]; ?>"
+                            <?php echo $habitacionSeleccionada == $habitacion["id_habitacion"] ? "selected" : ""; ?>>
                             Hab. <?php echo htmlspecialchars($habitacion["numero"]); ?>
                             -
                             <?php echo htmlspecialchars($habitacion["tipo"]); ?>
@@ -202,18 +207,18 @@ require_once "app/views/includes/sidebar.php";
             </div>
 
             <div>
-                <label>Fecha de ingreso</label>
-                <input type="date" name="fecha_ingreso" required>
+                <label for="fecha_ingreso">Fecha de ingreso</label>
+                <input type="date" id="fecha_ingreso" name="fecha_ingreso" required>
             </div>
 
             <div>
-                <label>Fecha de salida</label>
-                <input type="date" name="fecha_salida" required>
+                <label for="fecha_salida">Fecha de salida</label>
+                <input type="date" id="fecha_salida" name="fecha_salida" required>
             </div>
 
             <div>
-                <label>Cantidad de personas</label>
-                <input type="number" name="cantidad_personas" min="1" required>
+                <label for="cantidad_personas">Cantidad de personas</label>
+                <input type="number" id="cantidad_personas" name="cantidad_personas" min="1" required>
             </div>
 
             <div class="form-boton">
@@ -224,13 +229,19 @@ require_once "app/views/includes/sidebar.php";
 
     </section>
 
-    <section class="panel">
+    <section class="panel panel-busqueda">
 
-        <h2>Buscar Reserva</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Buscar Reserva</h2>
+                <p>Filtre reservas por cliente, DNI, habitación o estado.</p>
+            </div>
+        </div>
 
         <form method="GET" action="reservas.php" class="busqueda-form">
 
-            <input type="text" name="buscar" placeholder="Buscar por cliente, DNI, habitación o estado"
+            <input type="text" id="buscar" name="buscar"
+                   placeholder="Buscar por cliente, DNI, habitación o estado"
                    value="<?php echo htmlspecialchars($buscar); ?>">
 
             <button type="submit">Buscar</button>
@@ -243,141 +254,150 @@ require_once "app/views/includes/sidebar.php";
 
     <section class="panel">
 
-        <h2>Lista de Reservas</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Lista de Reservas</h2>
+                <p>Reservas registradas con estado, fechas y acciones disponibles.</p>
+            </div>
+        </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Cliente</th>
-                    <th>DNI</th>
-                    <th>Habitación</th>
-                    <th>Ingreso</th>
-                    <th>Salida</th>
-                    <th>Personas</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
+        <div class="tabla-responsive">
 
-            <tbody>
-
-            <?php if (count($reservas) > 0): ?>
-
-                <?php foreach ($reservas as $reserva): ?>
-
-                    <?php
-                        $claseEstado = "";
-
-                        if ($reserva["estado"] === "Reservada") {
-                            $claseEstado = "reservada";
-                        } elseif ($reserva["estado"] === "Check-in") {
-                            $claseEstado = "checkin";
-                        } elseif ($reserva["estado"] === "Finalizada") {
-                            $claseEstado = "finalizada";
-                        } else {
-                            $claseEstado = "cancelada";
-                        }
-                    ?>
-
+            <table>
+                <thead>
                     <tr>
-                        <td><?php echo $reserva["id_reserva"]; ?></td>
-
-                        <td>
-                            <?php echo htmlspecialchars($reserva["nombre"] . " " . $reserva["apellido"]); ?>
-                        </td>
-
-                        <td><?php echo htmlspecialchars($reserva["dni"]); ?></td>
-
-                        <td>
-                            <?php echo htmlspecialchars($reserva["numero"] . " - " . $reserva["tipo"]); ?>
-                        </td>
-
-                        <td><?php echo htmlspecialchars($reserva["fecha_ingreso"]); ?></td>
-
-                        <td><?php echo htmlspecialchars($reserva["fecha_salida"]); ?></td>
-
-                        <td><?php echo htmlspecialchars($reserva["cantidad_personas"]); ?></td>
-
-                        <td>
-                            <span class="estado <?php echo $claseEstado; ?>">
-                                <?php echo htmlspecialchars($reserva["estado"]); ?>
-                            </span>
-                        </td>
-
-                        <td>
-
-                            <?php if ($reserva["estado"] === "Reservada"): ?>
-
-                                <form action="app/controllers/ReservaController.php"
-                                      method="POST"
-                                      class="form-inline"
-                                      onsubmit="return confirm('¿Confirmar check-in de esta reserva?');">
-
-                                    <input type="hidden" name="accion" value="checkin">
-                                    <input type="hidden" name="id_reserva" value="<?php echo $reserva["id_reserva"]; ?>">
-
-                                    <button type="submit" class="btn-tabla checkin">
-                                        Check-in
-                                    </button>
-
-                                </form>
-
-                                <form action="app/controllers/ReservaController.php"
-                                      method="POST"
-                                      class="form-inline"
-                                      onsubmit="return confirm('¿Desea cancelar esta reserva?');">
-
-                                    <input type="hidden" name="accion" value="cancelar">
-                                    <input type="hidden" name="id_reserva" value="<?php echo $reserva["id_reserva"]; ?>">
-
-                                    <button type="submit" class="btn-tabla eliminar">
-                                        Cancelar
-                                    </button>
-
-                                </form>
-
-                            <?php endif; ?>
-
-                            <?php if ($reserva["estado"] === "Check-in"): ?>
-
-                                <form action="app/controllers/ReservaController.php"
-                                      method="POST"
-                                      class="form-inline"
-                                      onsubmit="return confirm('¿Finalizar esta reserva?');">
-
-                                    <input type="hidden" name="accion" value="finalizar">
-                                    <input type="hidden" name="id_reserva" value="<?php echo $reserva["id_reserva"]; ?>">
-
-                                    <button type="submit" class="btn-tabla finalizar">
-                                        Finalizar
-                                    </button>
-
-                                </form>
-
-                            <?php endif; ?>
-
-                            <?php if ($reserva["estado"] === "Finalizada" || $reserva["estado"] === "Cancelada"): ?>
-                                <span class="texto-suave">Sin acciones</span>
-                            <?php endif; ?>
-
-                        </td>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>DNI</th>
+                        <th>Habitación</th>
+                        <th>Ingreso</th>
+                        <th>Salida</th>
+                        <th>Personas</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
                     </tr>
+                </thead>
 
-                <?php endforeach; ?>
+                <tbody>
 
-            <?php else: ?>
+                    <?php if (count($reservas) > 0): ?>
 
-                <tr>
-                    <td colspan="9" class="texto-centro">
-                        No se encontraron reservas registradas.
-                    </td>
-                </tr>
+                        <?php foreach ($reservas as $reserva): ?>
 
-            <?php endif; ?>
+                            <?php
+                            $claseEstado = "";
 
-            </tbody>
-        </table>
+                            if ($reserva["estado"] === "Reservada") {
+                                $claseEstado = "reservada";
+                            } elseif ($reserva["estado"] === "Check-in") {
+                                $claseEstado = "checkin";
+                            } elseif ($reserva["estado"] === "Finalizada") {
+                                $claseEstado = "finalizada";
+                            } else {
+                                $claseEstado = "cancelada";
+                            }
+                            ?>
+
+                            <tr>
+                                <td><?php echo $reserva["id_reserva"]; ?></td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($reserva["nombre"] . " " . $reserva["apellido"]); ?>
+                                </td>
+
+                                <td><?php echo htmlspecialchars($reserva["dni"]); ?></td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($reserva["numero"] . " - " . $reserva["tipo"]); ?>
+                                </td>
+
+                                <td><?php echo htmlspecialchars($reserva["fecha_ingreso"]); ?></td>
+
+                                <td><?php echo htmlspecialchars($reserva["fecha_salida"]); ?></td>
+
+                                <td><?php echo htmlspecialchars($reserva["cantidad_personas"]); ?></td>
+
+                                <td>
+                                    <span class="estado <?php echo $claseEstado; ?>">
+                                        <?php echo htmlspecialchars($reserva["estado"]); ?>
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    <?php if ($reserva["estado"] === "Reservada"): ?>
+
+                                        <form action="app/controllers/ReservaController.php"
+                                              method="POST"
+                                              class="form-inline"
+                                              data-confirm="¿Confirmar check-in de esta reserva?">
+
+                                            <input type="hidden" name="accion" value="checkin">
+                                            <input type="hidden" name="id_reserva" value="<?php echo $reserva["id_reserva"]; ?>">
+
+                                            <button type="submit" class="btn-tabla checkin">
+                                                Check-in
+                                            </button>
+
+                                        </form>
+
+                                        <form action="app/controllers/ReservaController.php"
+                                              method="POST"
+                                              class="form-inline"
+                                              data-confirm="¿Desea cancelar esta reserva?">
+
+                                            <input type="hidden" name="accion" value="cancelar">
+                                            <input type="hidden" name="id_reserva" value="<?php echo $reserva["id_reserva"]; ?>">
+
+                                            <button type="submit" class="btn-tabla eliminar">
+                                                Cancelar
+                                            </button>
+
+                                        </form>
+
+                                    <?php endif; ?>
+
+                                    <?php if ($reserva["estado"] === "Check-in"): ?>
+
+                                        <form action="app/controllers/ReservaController.php"
+                                              method="POST"
+                                              class="form-inline"
+                                              data-confirm="¿Finalizar esta reserva?">
+
+                                            <input type="hidden" name="accion" value="finalizar">
+                                            <input type="hidden" name="id_reserva" value="<?php echo $reserva["id_reserva"]; ?>">
+
+                                            <button type="submit" class="btn-tabla finalizar">
+                                                Finalizar
+                                            </button>
+
+                                        </form>
+
+                                    <?php endif; ?>
+
+                                    <?php if ($reserva["estado"] === "Finalizada" || $reserva["estado"] === "Cancelada"): ?>
+                                        <span class="texto-suave">Sin acciones</span>
+                                    <?php endif; ?>
+
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td colspan="9" class="texto-centro">
+                                No se encontraron reservas registradas.
+                            </td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                </tbody>
+            </table>
+
+        </div>
 
     </section>
 

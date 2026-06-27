@@ -59,7 +59,6 @@ require_once "app/views/includes/sidebar.php";
 
 ?>
 
-
 <main class="contenido">
 
     <h1>Empleados</h1>
@@ -110,9 +109,16 @@ require_once "app/views/includes/sidebar.php";
 
     <section class="panel">
 
-        <h2>
-            <?php echo $empleadoEditar ? "Editar Empleado" : "Nuevo Empleado"; ?>
-        </h2>
+        <div class="panel-header">
+            <div>
+                <h2>
+                    <?php echo $empleadoEditar ? "Editar Empleado" : "Nuevo Empleado"; ?>
+                </h2>
+                <p>
+                    <?php echo $empleadoEditar ? "Actualice la información del trabajador seleccionado." : "Registre un nuevo trabajador del hotel."; ?>
+                </p>
+            </div>
+        </div>
 
         <form action="app/controllers/EmpleadoController.php" method="POST" class="form-grid">
 
@@ -123,26 +129,26 @@ require_once "app/views/includes/sidebar.php";
             <?php endif; ?>
 
             <div>
-                <label>Nombre</label>
-                <input type="text" name="nombre" required
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" required
                        value="<?php echo htmlspecialchars($empleadoEditar["nombre"] ?? ""); ?>">
             </div>
 
             <div>
-                <label>Apellido</label>
-                <input type="text" name="apellido" required
+                <label for="apellido">Apellido</label>
+                <input type="text" id="apellido" name="apellido" required
                        value="<?php echo htmlspecialchars($empleadoEditar["apellido"] ?? ""); ?>">
             </div>
 
             <div>
-                <label>DNI</label>
-                <input type="text" name="dni" required
+                <label for="dni">DNI</label>
+                <input type="text" id="dni" name="dni" required
                        value="<?php echo htmlspecialchars($empleadoEditar["dni"] ?? ""); ?>">
             </div>
 
             <div>
-                <label>Cargo</label>
-                <select name="cargo" required>
+                <label for="cargo">Cargo</label>
+                <select id="cargo" name="cargo" required>
                     <?php
                     $cargoActual = $empleadoEditar["cargo"] ?? "";
                     $cargos = ["Administrador", "Recepcionista", "Limpieza", "Mantenimiento", "Cocina"];
@@ -156,14 +162,14 @@ require_once "app/views/includes/sidebar.php";
             </div>
 
             <div>
-                <label>Teléfono</label>
-                <input type="text" name="telefono"
+                <label for="telefono">Teléfono</label>
+                <input type="text" id="telefono" name="telefono"
                        value="<?php echo htmlspecialchars($empleadoEditar["telefono"] ?? ""); ?>">
             </div>
 
             <div>
-                <label>Correo</label>
-                <input type="email" name="email"
+                <label for="email">Correo</label>
+                <input type="email" id="email" name="email"
                        value="<?php echo htmlspecialchars($empleadoEditar["email"] ?? ""); ?>">
             </div>
 
@@ -183,13 +189,19 @@ require_once "app/views/includes/sidebar.php";
 
     </section>
 
-    <section class="panel">
+    <section class="panel panel-busqueda">
 
-        <h2>Buscar Empleado</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Buscar Empleado</h2>
+                <p>Filtre trabajadores por nombre, documento, cargo o estado.</p>
+            </div>
+        </div>
 
         <form method="GET" action="empleados.php" class="busqueda-form">
 
-            <input type="text" name="buscar" placeholder="Buscar por nombre, DNI, cargo o estado"
+            <input type="text" id="buscar" name="buscar"
+                   placeholder="Buscar por nombre, DNI, cargo o estado"
                    value="<?php echo htmlspecialchars($buscar); ?>">
 
             <button type="submit">Buscar</button>
@@ -202,107 +214,116 @@ require_once "app/views/includes/sidebar.php";
 
     <section class="panel">
 
-        <h2>Lista de Empleados</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Lista de Empleados</h2>
+                <p>Personal registrado para la administración y operación del hotel.</p>
+            </div>
+        </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Empleado</th>
-                    <th>DNI</th>
-                    <th>Cargo</th>
-                    <th>Teléfono</th>
-                    <th>Correo</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
+        <div class="tabla-responsive">
 
-            <tbody>
-
-            <?php if (count($empleados) > 0): ?>
-
-                <?php foreach ($empleados as $empleado): ?>
-
+            <table>
+                <thead>
                     <tr>
-                        <td><?php echo $empleado["id_empleado"]; ?></td>
-
-                        <td>
-                            <?php echo htmlspecialchars($empleado["nombre"] . " " . $empleado["apellido"]); ?>
-                        </td>
-
-                        <td><?php echo htmlspecialchars($empleado["dni"]); ?></td>
-
-                        <td><?php echo htmlspecialchars($empleado["cargo"]); ?></td>
-
-                        <td><?php echo htmlspecialchars($empleado["telefono"]); ?></td>
-
-                        <td><?php echo htmlspecialchars($empleado["email"]); ?></td>
-
-                        <td>
-                            <?php if ($empleado["estado"] === "Activo"): ?>
-                                <span class="estado activo">Activo</span>
-                            <?php else: ?>
-                                <span class="estado inactivo">Inactivo</span>
-                            <?php endif; ?>
-                        </td>
-
-                        <td>
-                            <a class="btn-tabla editar"
-                               href="empleados.php?editar=<?php echo $empleado["id_empleado"]; ?>">
-                                Editar
-                            </a>
-
-                            <?php if ($empleado["estado"] === "Activo"): ?>
-
-                                <form action="app/controllers/EmpleadoController.php"
-                                      method="POST"
-                                      class="form-inline"
-                                      onsubmit="return confirm('¿Desea desactivar este empleado?');">
-
-                                    <input type="hidden" name="accion" value="desactivar">
-                                    <input type="hidden" name="id_empleado" value="<?php echo $empleado["id_empleado"]; ?>">
-
-                                    <button type="submit" class="btn-tabla eliminar">
-                                        Desactivar
-                                    </button>
-
-                                </form>
-
-                            <?php else: ?>
-
-                                <form action="app/controllers/EmpleadoController.php"
-                                      method="POST"
-                                      class="form-inline">
-
-                                    <input type="hidden" name="accion" value="reactivar">
-                                    <input type="hidden" name="id_empleado" value="<?php echo $empleado["id_empleado"]; ?>">
-
-                                    <button type="submit" class="btn-tabla reactivar">
-                                        Reactivar
-                                    </button>
-
-                                </form>
-
-                            <?php endif; ?>
-
-                        </td>
+                        <th>ID</th>
+                        <th>Empleado</th>
+                        <th>DNI</th>
+                        <th>Cargo</th>
+                        <th>Teléfono</th>
+                        <th>Correo</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
                     </tr>
+                </thead>
 
-                <?php endforeach; ?>
+                <tbody>
 
-            <?php else: ?>
+                    <?php if (count($empleados) > 0): ?>
 
-                <tr>
-                    <td colspan="8" class="texto-centro">
-                        No se encontraron empleados registrados.
-                    </td>
-                </tr>
+                        <?php foreach ($empleados as $empleado): ?>
 
-            <?php endif; ?>
+                            <tr>
+                                <td><?php echo $empleado["id_empleado"]; ?></td>
 
-            </tbody>
-        </table>
+                                <td>
+                                    <?php echo htmlspecialchars($empleado["nombre"] . " " . $empleado["apellido"]); ?>
+                                </td>
+
+                                <td><?php echo htmlspecialchars($empleado["dni"]); ?></td>
+
+                                <td><?php echo htmlspecialchars($empleado["cargo"]); ?></td>
+
+                                <td><?php echo htmlspecialchars($empleado["telefono"]); ?></td>
+
+                                <td><?php echo htmlspecialchars($empleado["email"]); ?></td>
+
+                                <td>
+                                    <?php if ($empleado["estado"] === "Activo"): ?>
+                                        <span class="estado activo">Activo</span>
+                                    <?php else: ?>
+                                        <span class="estado inactivo">Inactivo</span>
+                                    <?php endif; ?>
+                                </td>
+
+                                <td>
+                                    <a class="btn-tabla editar"
+                                       href="empleados.php?editar=<?php echo $empleado["id_empleado"]; ?>">
+                                        Editar
+                                    </a>
+
+                                    <?php if ($empleado["estado"] === "Activo"): ?>
+
+                                        <form action="app/controllers/EmpleadoController.php"
+                                              method="POST"
+                                              class="form-inline"
+                                              data-confirm="¿Desea desactivar este empleado?">
+
+                                            <input type="hidden" name="accion" value="desactivar">
+                                            <input type="hidden" name="id_empleado" value="<?php echo $empleado["id_empleado"]; ?>">
+
+                                            <button type="submit" class="btn-tabla eliminar">
+                                                Desactivar
+                                            </button>
+
+                                        </form>
+
+                                    <?php else: ?>
+
+                                        <form action="app/controllers/EmpleadoController.php"
+                                              method="POST"
+                                              class="form-inline"
+                                              data-confirm="¿Desea reactivar este empleado?">
+
+                                            <input type="hidden" name="accion" value="reactivar">
+                                            <input type="hidden" name="id_empleado" value="<?php echo $empleado["id_empleado"]; ?>">
+
+                                            <button type="submit" class="btn-tabla reactivar">
+                                                Reactivar
+                                            </button>
+
+                                        </form>
+
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td colspan="8" class="texto-centro">
+                                No se encontraron empleados registrados.
+                            </td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                </tbody>
+            </table>
+
+        </div>
 
     </section>
 

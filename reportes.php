@@ -93,352 +93,450 @@ require_once "app/views/includes/sidebar.php";
 
 <main class="contenido">
 
-    <h1>Reportes</h1>
-    <p class="subtitulo">Indicadores generales de clientes, habitaciones, reservas, pagos y mantenimiento.</p>
+    <section class="dashboard-hero">
 
-    <section class="cards">
-
-        <div class="card">
-            <h3>Clientes</h3>
-            <p><?php echo $totalClientes; ?></p>
+        <div>
+            <h1>Reportes</h1>
+            <p class="subtitulo">Indicadores generales de clientes, habitaciones, reservas, pagos y mantenimiento.</p>
         </div>
 
-        <div class="card">
-            <h3>Clientes Activos</h3>
-            <p><?php echo $clientesActivos; ?></p>
+        <div class="dashboard-fecha">
+            <span>Fecha actual</span>
+            <strong><?php echo date("d/m/Y"); ?></strong>
         </div>
 
-        <div class="card">
-            <h3>Habitaciones</h3>
-            <p><?php echo $totalHabitaciones; ?></p>
+    </section>
+
+    <section class="dashboard-cards">
+
+        <div class="metric-card">
+            <div class="metric-icon">👥</div>
+            <div>
+                <h3>Clientes</h3>
+                <p><?php echo $totalClientes; ?></p>
+                <small><?php echo $clientesActivos; ?> activos</small>
+            </div>
         </div>
 
-        <div class="card">
-            <h3>Reservas Activas</h3>
-            <p><?php echo $reservasActivas; ?></p>
+        <div class="metric-card">
+            <div class="metric-icon">🛏️</div>
+            <div>
+                <h3>Habitaciones</h3>
+                <p><?php echo $totalHabitaciones; ?></p>
+                <small><?php echo $habitacionesDisponibles; ?> disponibles</small>
+            </div>
         </div>
 
-        <div class="card">
-            <h3>Pagos Registrados</h3>
-            <p><?php echo $totalPagos; ?></p>
+        <div class="metric-card">
+            <div class="metric-icon">📋</div>
+            <div>
+                <h3>Reservas</h3>
+                <p><?php echo $totalReservas; ?></p>
+                <small><?php echo $reservasActivas; ?> activas</small>
+            </div>
         </div>
 
-        <div class="card">
-            <h3>Ingresos Totales</h3>
-            <p>S/ <?php echo number_format($ingresosTotales, 2); ?></p>
+        <div class="metric-card">
+            <div class="metric-icon disponible">✓</div>
+            <div>
+                <h3>Finalizadas</h3>
+                <p><?php echo $reservasFinalizadas; ?></p>
+                <small>Reservas completadas</small>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-icon ocupada">!</div>
+            <div>
+                <h3>Pendientes</h3>
+                <p><?php echo $pagosPendientes; ?></p>
+                <small>Pagos por confirmar</small>
+            </div>
+        </div>
+
+        <div class="metric-card ingreso">
+            <div class="metric-icon">S/</div>
+            <div>
+                <h3>Ingresos</h3>
+                <p>S/ <?php echo number_format($ingresosTotales, 2); ?></p>
+                <small>Pagos confirmados</small>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="dashboard-grid">
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Estado de Habitaciones</h2>
+                    <p>Distribución actual de habitaciones según su estado operativo.</p>
+                </div>
+            </div>
+
+            <div class="tabla-responsive">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Estado</th>
+                            <th>Cantidad</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td><span class="estado disponible">Disponible</span></td>
+                            <td><?php echo $habitacionesDisponibles; ?></td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="estado ocupada">Ocupada</span></td>
+                            <td><?php echo $habitacionesOcupadas; ?></td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="estado reservada">Reservada</span></td>
+                            <td><?php echo $habitacionesReservadas; ?></td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="estado limpieza">Limpieza</span></td>
+                            <td><?php echo $habitacionesLimpieza; ?></td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="estado mantenimiento">Mantenimiento</span></td>
+                            <td><?php echo $habitacionesMantenimiento; ?></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Resumen de Reservas</h2>
+                    <p>Indicadores generales del módulo de reservas.</p>
+                </div>
+            </div>
+
+            <div class="indicadores-lista">
+
+                <div class="indicador-item">
+                    <span>Total de reservas</span>
+                    <strong><?php echo $totalReservas; ?></strong>
+                </div>
+
+                <div class="indicador-item">
+                    <span>Reservas activas</span>
+                    <strong><?php echo $reservasActivas; ?></strong>
+                </div>
+
+                <div class="indicador-item">
+                    <span>Reservas finalizadas</span>
+                    <strong><?php echo $reservasFinalizadas; ?></strong>
+                </div>
+
+                <div class="indicador-item">
+                    <span>Reservas canceladas</span>
+                    <strong><?php echo $reservasCanceladas; ?></strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="dashboard-grid">
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Resumen de Pagos</h2>
+                    <p>Estado financiero general de los pagos registrados.</p>
+                </div>
+            </div>
+
+            <div class="indicadores-lista">
+
+                <div class="indicador-item">
+                    <span>Pagos registrados</span>
+                    <strong><?php echo $totalPagos; ?></strong>
+                </div>
+
+                <div class="indicador-item">
+                    <span>Ingresos pagados</span>
+                    <strong>S/ <?php echo number_format($ingresosTotales, 2); ?></strong>
+                </div>
+
+                <div class="indicador-item">
+                    <span>Pagos pendientes</span>
+                    <strong><?php echo $pagosPendientes; ?></strong>
+                </div>
+
+                <div class="indicador-item">
+                    <span>Pagos reembolsados</span>
+                    <strong><?php echo $pagosReembolsados; ?></strong>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-header">
+                <div>
+                    <h2>Accesos rápidos</h2>
+                    <p>Consulte los módulos relacionados con los reportes.</p>
+                </div>
+            </div>
+
+            <div class="acciones-rapidas">
+                <a href="clientes.php">Clientes</a>
+                <a href="habitaciones.php">Habitaciones</a>
+                <a href="reservas.php">Reservas</a>
+                <a href="pagos.php">Pagos</a>
+            </div>
+
         </div>
 
     </section>
 
     <section class="panel">
 
-        <h2>Estado de Habitaciones</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Últimas Reservas</h2>
+                <p>Reservas registradas recientemente en el sistema.</p>
+            </div>
+        </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Estado</th>
-                    <th>Cantidad</th>
-                </tr>
-            </thead>
+        <div class="tabla-responsive">
 
-            <tbody>
-                <tr>
-                    <td>Disponible</td>
-                    <td><?php echo $habitacionesDisponibles; ?></td>
-                </tr>
-
-                <tr>
-                    <td>Ocupada</td>
-                    <td><?php echo $habitacionesOcupadas; ?></td>
-                </tr>
-
-                <tr>
-                    <td>Reservada</td>
-                    <td><?php echo $habitacionesReservadas; ?></td>
-                </tr>
-
-                <tr>
-                    <td>Limpieza</td>
-                    <td><?php echo $habitacionesLimpieza; ?></td>
-                </tr>
-
-                <tr>
-                    <td>Mantenimiento</td>
-                    <td><?php echo $habitacionesMantenimiento; ?></td>
-                </tr>
-            </tbody>
-        </table>
-
-    </section>
-
-    <section class="panel">
-
-        <h2>Resumen de Reservas</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Tipo</th>
-                    <th>Cantidad</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <tr>
-                    <td>Total de reservas</td>
-                    <td><?php echo $totalReservas; ?></td>
-                </tr>
-
-                <tr>
-                    <td>Reservas activas</td>
-                    <td><?php echo $reservasActivas; ?></td>
-                </tr>
-
-                <tr>
-                    <td>Reservas finalizadas</td>
-                    <td><?php echo $reservasFinalizadas; ?></td>
-                </tr>
-
-                <tr>
-                    <td>Reservas canceladas</td>
-                    <td><?php echo $reservasCanceladas; ?></td>
-                </tr>
-            </tbody>
-        </table>
-
-    </section>
-
-    <section class="panel">
-
-        <h2>Resumen de Pagos</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>Indicador</th>
-                    <th>Resultado</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                <tr>
-                    <td>Ingresos pagados</td>
-                    <td>S/ <?php echo number_format($ingresosTotales, 2); ?></td>
-                </tr>
-
-                <tr>
-                    <td>Pagos pendientes</td>
-                    <td><?php echo $pagosPendientes; ?></td>
-                </tr>
-
-                <tr>
-                    <td>Pagos reembolsados</td>
-                    <td><?php echo $pagosReembolsados; ?></td>
-                </tr>
-            </tbody>
-        </table>
-
-    </section>
-
-    <section class="panel">
-
-        <h2>Últimas Reservas</h2>
-
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Cliente</th>
-                    <th>Habitación</th>
-                    <th>Ingreso</th>
-                    <th>Salida</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-            <?php if (count($ultimasReservas) > 0): ?>
-
-                <?php foreach ($ultimasReservas as $reserva): ?>
-
-                    <?php
-                        if ($reserva["estado"] === "Reservada") {
-                            $claseEstado = "reservada";
-                        } elseif ($reserva["estado"] === "Check-in") {
-                            $claseEstado = "checkin";
-                        } elseif ($reserva["estado"] === "Finalizada") {
-                            $claseEstado = "finalizada";
-                        } else {
-                            $claseEstado = "cancelada";
-                        }
-                    ?>
-
+            <table>
+                <thead>
                     <tr>
-                        <td><?php echo $reserva["id_reserva"]; ?></td>
-
-                        <td>
-                            <?php echo htmlspecialchars($reserva["nombre"] . " " . $reserva["apellido"]); ?>
-                        </td>
-
-                        <td>
-                            <?php echo htmlspecialchars($reserva["numero"] . " - " . $reserva["tipo"]); ?>
-                        </td>
-
-                        <td><?php echo htmlspecialchars($reserva["fecha_ingreso"]); ?></td>
-
-                        <td><?php echo htmlspecialchars($reserva["fecha_salida"]); ?></td>
-
-                        <td>
-                            <span class="estado <?php echo $claseEstado; ?>">
-                                <?php echo htmlspecialchars($reserva["estado"]); ?>
-                            </span>
-                        </td>
+                        <th>ID</th>
+                        <th>Cliente</th>
+                        <th>Habitación</th>
+                        <th>Ingreso</th>
+                        <th>Salida</th>
+                        <th>Estado</th>
                     </tr>
+                </thead>
 
-                <?php endforeach; ?>
+                <tbody>
 
-            <?php else: ?>
+                    <?php if (count($ultimasReservas) > 0): ?>
 
-                <tr>
-                    <td colspan="6" class="texto-centro">
-                        No hay reservas registradas.
-                    </td>
-                </tr>
+                        <?php foreach ($ultimasReservas as $reserva): ?>
 
-            <?php endif; ?>
+                            <?php
+                            if ($reserva["estado"] === "Reservada") {
+                                $claseEstado = "reservada";
+                            } elseif ($reserva["estado"] === "Check-in") {
+                                $claseEstado = "checkin";
+                            } elseif ($reserva["estado"] === "Finalizada") {
+                                $claseEstado = "finalizada";
+                            } else {
+                                $claseEstado = "cancelada";
+                            }
+                            ?>
 
-            </tbody>
-        </table>
+                            <tr>
+                                <td><?php echo $reserva["id_reserva"]; ?></td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($reserva["nombre"] . " " . $reserva["apellido"]); ?>
+                                </td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($reserva["numero"] . " - " . $reserva["tipo"]); ?>
+                                </td>
+
+                                <td><?php echo htmlspecialchars($reserva["fecha_ingreso"]); ?></td>
+
+                                <td><?php echo htmlspecialchars($reserva["fecha_salida"]); ?></td>
+
+                                <td>
+                                    <span class="estado <?php echo $claseEstado; ?>">
+                                        <?php echo htmlspecialchars($reserva["estado"]); ?>
+                                    </span>
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td colspan="6" class="texto-centro">
+                                No hay reservas registradas.
+                            </td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                </tbody>
+            </table>
+
+        </div>
 
     </section>
 
     <section class="panel">
 
-        <h2>Últimos Pagos</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Últimos Pagos</h2>
+                <p>Pagos registrados recientemente y su estado actual.</p>
+            </div>
+        </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Boleta</th>
-                    <th>Cliente</th>
-                    <th>Monto</th>
-                    <th>Método</th>
-                    <th>Estado</th>
-                    <th>Fecha</th>
-                </tr>
-            </thead>
+        <div class="tabla-responsive">
 
-            <tbody>
-
-            <?php if (count($ultimosPagos) > 0): ?>
-
-                <?php foreach ($ultimosPagos as $pago): ?>
-
-                    <?php
-                        if ($pago["estado"] === "Pagado") {
-                            $clasePago = "pagado";
-                        } elseif ($pago["estado"] === "Pendiente") {
-                            $clasePago = "pendiente";
-                        } else {
-                            $clasePago = "reembolsado";
-                        }
-                    ?>
-
+            <table>
+                <thead>
                     <tr>
-                        <td><?php echo $pago["id_pago"]; ?></td>
-
-                        <td>
-                            <?php echo htmlspecialchars($pago["numero_boleta"] ?? "Sin boleta"); ?>
-                        </td>
-
-                        <td>
-                            <?php echo htmlspecialchars($pago["nombre"] . " " . $pago["apellido"]); ?>
-                        </td>
-
-                        <td>S/ <?php echo number_format($pago["monto_final"], 2); ?></td>
-
-                        <td><?php echo htmlspecialchars($pago["metodo_pago"]); ?></td>
-
-                        <td>
-                            <span class="estado <?php echo $clasePago; ?>">
-                                <?php echo htmlspecialchars($pago["estado"]); ?>
-                            </span>
-                        </td>
-
-                        <td><?php echo htmlspecialchars($pago["fecha_pago"]); ?></td>
+                        <th>ID</th>
+                        <th>Boleta</th>
+                        <th>Cliente</th>
+                        <th>Monto</th>
+                        <th>Método</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
                     </tr>
+                </thead>
 
-                <?php endforeach; ?>
+                <tbody>
 
-            <?php else: ?>
+                    <?php if (count($ultimosPagos) > 0): ?>
 
-                <tr>
-                    <td colspan="7" class="texto-centro">
-                        No hay pagos registrados.
-                    </td>
-                </tr>
+                        <?php foreach ($ultimosPagos as $pago): ?>
 
-            <?php endif; ?>
+                            <?php
+                            if ($pago["estado"] === "Pagado") {
+                                $clasePago = "pagado";
+                            } elseif ($pago["estado"] === "Pendiente") {
+                                $clasePago = "pendiente";
+                            } else {
+                                $clasePago = "reembolsado";
+                            }
+                            ?>
 
-            </tbody>
-        </table>
+                            <tr>
+                                <td><?php echo $pago["id_pago"]; ?></td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($pago["numero_boleta"] ?? "Sin boleta"); ?>
+                                </td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($pago["nombre"] . " " . $pago["apellido"]); ?>
+                                </td>
+
+                                <td>S/ <?php echo number_format($pago["monto_final"], 2); ?></td>
+
+                                <td><?php echo htmlspecialchars($pago["metodo_pago"]); ?></td>
+
+                                <td>
+                                    <span class="estado <?php echo $clasePago; ?>">
+                                        <?php echo htmlspecialchars($pago["estado"]); ?>
+                                    </span>
+                                </td>
+
+                                <td><?php echo htmlspecialchars($pago["fecha_pago"]); ?></td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td colspan="7" class="texto-centro">
+                                No hay pagos registrados.
+                            </td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                </tbody>
+            </table>
+
+        </div>
 
     </section>
 
     <section class="panel">
 
-        <h2>Mantenimientos Recientes</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Mantenimientos Recientes</h2>
+                <p>Últimas habitaciones enviadas a mantenimiento.</p>
+            </div>
+        </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Habitación</th>
-                    <th>Descripción</th>
-                    <th>Fecha Programada</th>
-                    <th>Estado</th>
-                </tr>
-            </thead>
+        <div class="tabla-responsive">
 
-            <tbody>
-
-            <?php if (count($mantenimientos) > 0): ?>
-
-                <?php foreach ($mantenimientos as $mantenimiento): ?>
-
+            <table>
+                <thead>
                     <tr>
-                        <td><?php echo $mantenimiento["id_mantenimiento"]; ?></td>
-
-                        <td><?php echo htmlspecialchars($mantenimiento["numero"]); ?></td>
-
-                        <td><?php echo htmlspecialchars($mantenimiento["descripcion"]); ?></td>
-
-                        <td><?php echo htmlspecialchars($mantenimiento["fecha_programada"]); ?></td>
-
-                        <td>
-                            <span class="estado pendiente">
-                                <?php echo htmlspecialchars($mantenimiento["estado"]); ?>
-                            </span>
-                        </td>
+                        <th>ID</th>
+                        <th>Habitación</th>
+                        <th>Descripción</th>
+                        <th>Fecha Programada</th>
+                        <th>Estado</th>
                     </tr>
+                </thead>
 
-                <?php endforeach; ?>
+                <tbody>
 
-            <?php else: ?>
+                    <?php if (count($mantenimientos) > 0): ?>
 
-                <tr>
-                    <td colspan="5" class="texto-centro">
-                        No hay mantenimientos registrados.
-                    </td>
-                </tr>
+                        <?php foreach ($mantenimientos as $mantenimiento): ?>
 
-            <?php endif; ?>
+                            <tr>
+                                <td><?php echo $mantenimiento["id_mantenimiento"]; ?></td>
 
-            </tbody>
-        </table>
+                                <td><?php echo htmlspecialchars($mantenimiento["numero"]); ?></td>
+
+                                <td><?php echo htmlspecialchars($mantenimiento["descripcion"]); ?></td>
+
+                                <td><?php echo htmlspecialchars($mantenimiento["fecha_programada"]); ?></td>
+
+                                <td>
+                                    <span class="estado pendiente">
+                                        <?php echo htmlspecialchars($mantenimiento["estado"]); ?>
+                                    </span>
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td colspan="5" class="texto-centro">
+                                No hay mantenimientos registrados.
+                            </td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                </tbody>
+            </table>
+
+        </div>
 
     </section>
 

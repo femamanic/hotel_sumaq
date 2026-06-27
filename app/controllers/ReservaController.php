@@ -9,6 +9,23 @@ if (!isset($_SESSION["id_usuario"])) {
 
 require_once "../config/database.php";
 
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../../reservas.php?mensaje=error");
+    exit;
+}
+
+function redirigirReserva($mensaje)
+{
+    header("Location: ../../reservas.php?mensaje=" . $mensaje);
+    exit;
+}
+
+function fechaValida($fecha)
+{
+    $formato = DateTime::createFromFormat("Y-m-d", $fecha);
+    return $formato && $formato->format("Y-m-d") === $fecha;
+}
+
 $accion = $_POST["accion"] ?? "";
 
 try {
@@ -21,14 +38,39 @@ try {
         $fecha_salida = $_POST["fecha_salida"] ?? "";
         $cantidad_personas = intval($_POST["cantidad_personas"] ?? 0);
 
-        if ($id_cliente <= 0 || $id_habitacion <= 0 || $fecha_ingreso === "" || $fecha_salida === "" || $cantidad_personas <= 0) {
-            header("Location: ../../reservas.php?mensaje=error");
-            exit;
+        if (
+            $id_cliente <= 0 ||
+            $id_habitacion <= 0 ||
+            $fecha_ingreso === "" ||
+            $fecha_salida === "" ||
+            $cantidad_personas <= 0
+        ) {
+            redirigirReserva("error");
+        }
+
+        if (!fechaValida($fecha_ingreso) || !fechaValida($fecha_salida)) {
+            redirigirReserva("fechas");
         }
 
         if ($fecha_salida <= $fecha_ingreso) {
-            header("Location: ../../reservas.php?mensaje=fechas");
-            exit;
+            redirigirReserva("fechas");
+        }
+
+        $sqlCliente = "SELECT id_cliente 
+                       FROM clientes 
+                       WHERE id_cliente = :id_cliente
+                       AND estado = 'Activo'";
+
+        $stmtCliente = $pdo->prepare($sqlCliente);
+
+        $stmtCliente->execute([
+            ":id_cliente" => $id_cliente
+        ]);
+
+        $cliente = $stmtCliente->fetch(PDO::FETCH_ASSOC);
+
+        if (!$cliente) {
+            redirigirReserva("error");
         }
 
         $sqlHabitacion = "SELECT capacidad, estado 
@@ -36,22 +78,23 @@ try {
                           WHERE id_habitacion = :id_habitacion";
 
         $stmtHabitacion = $pdo->prepare($sqlHabitacion);
-        $stmtHabitacion->execute([":id_habitacion" => $id_habitacion]);
+
+        $stmtHabitacion->execute([
+            ":id_habitacion" => $id_habitacion
+        ]);
+
         $habitacion = $stmtHabitacion->fetch(PDO::FETCH_ASSOC);
 
         if (!$habitacion) {
-            header("Location: ../../reservas.php?mensaje=error");
-            exit;
+            redirigirReserva("error");
         }
 
         if ($cantidad_personas > intval($habitacion["capacidad"])) {
-            header("Location: ../../reservas.php?mensaje=capacidad");
-            exit;
+            redirigirReserva("capacidad");
         }
 
         if ($habitacion["estado"] === "Mantenimiento") {
-            header("Location: ../../reservas.php?mensaje=ocupada");
-            exit;
+            redirigirReserva("ocupada");
         }
 
         /*
@@ -77,8 +120,7 @@ try {
         ]);
 
         if ($stmtDisponibilidad->fetchColumn() > 0) {
-            header("Location: ../../reservas.php?mensaje=ocupada");
-            exit;
+            redirigirReserva("ocupada");
         }
 
         $pdo->beginTransaction();
@@ -115,12 +157,14 @@ try {
                                     WHERE id_habitacion = :id_habitacion";
 
         $stmtActualizarHabitacion = $pdo->prepare($sqlActualizarHabitacion);
-        $stmtActualizarHabitacion->execute([":id_habitacion" => $id_habitacion]);
+
+        $stmtActualizarHabitacion->execute([
+            ":id_habitacion" => $id_habitacion
+        ]);
 
         $pdo->commit();
 
-        header("Location: ../../reservas.php?mensaje=registrado");
-        exit;
+        redirigirReserva("registrado");
     }
 
     if ($accion === "checkin") {
@@ -128,8 +172,7 @@ try {
         $id_reserva = intval($_POST["id_reserva"] ?? 0);
 
         if ($id_reserva <= 0) {
-            header("Location: ../../reservas.php?mensaje=error");
-            exit;
+            redirigirReserva("error");
         }
 
         $sqlBuscar = "SELECT id_habitacion 
@@ -138,12 +181,15 @@ try {
                       AND estado = 'Reservada'";
 
         $stmtBuscar = $pdo->prepare($sqlBuscar);
-        $stmtBuscar->execute([":id_reserva" => $id_reserva]);
+
+        $stmtBuscar->execute([
+            ":id_reserva" => $id_reserva
+        ]);
+
         $reserva = $stmtBuscar->fetch(PDO::FETCH_ASSOC);
 
         if (!$reserva) {
-            header("Location: ../../reservas.php?mensaje=error");
-            exit;
+            redirigirReserva("error");
         }
 
         $pdo->beginTransaction();
@@ -153,19 +199,24 @@ try {
                        WHERE id_reserva = :id_reserva";
 
         $stmtReserva = $pdo->prepare($sqlReserva);
-        $stmtReserva->execute([":id_reserva" => $id_reserva]);
+
+        $stmtReserva->execute([
+            ":id_reserva" => $id_reserva
+        ]);
 
         $sqlHabitacion = "UPDATE habitaciones
                           SET estado = 'Ocupada'
                           WHERE id_habitacion = :id_habitacion";
 
         $stmtHabitacion = $pdo->prepare($sqlHabitacion);
-        $stmtHabitacion->execute([":id_habitacion" => $reserva["id_habitacion"]]);
+
+        $stmtHabitacion->execute([
+            ":id_habitacion" => $reserva["id_habitacion"]
+        ]);
 
         $pdo->commit();
 
-        header("Location: ../../reservas.php?mensaje=checkin");
-        exit;
+        redirigirReserva("checkin");
     }
 
     if ($accion === "finalizar") {
@@ -173,8 +224,7 @@ try {
         $id_reserva = intval($_POST["id_reserva"] ?? 0);
 
         if ($id_reserva <= 0) {
-            header("Location: ../../reservas.php?mensaje=error");
-            exit;
+            redirigirReserva("error");
         }
 
         $sqlBuscar = "SELECT id_habitacion 
@@ -183,12 +233,15 @@ try {
                       AND estado = 'Check-in'";
 
         $stmtBuscar = $pdo->prepare($sqlBuscar);
-        $stmtBuscar->execute([":id_reserva" => $id_reserva]);
+
+        $stmtBuscar->execute([
+            ":id_reserva" => $id_reserva
+        ]);
+
         $reserva = $stmtBuscar->fetch(PDO::FETCH_ASSOC);
 
         if (!$reserva) {
-            header("Location: ../../reservas.php?mensaje=error");
-            exit;
+            redirigirReserva("error");
         }
 
         $pdo->beginTransaction();
@@ -198,7 +251,10 @@ try {
                        WHERE id_reserva = :id_reserva";
 
         $stmtReserva = $pdo->prepare($sqlReserva);
-        $stmtReserva->execute([":id_reserva" => $id_reserva]);
+
+        $stmtReserva->execute([
+            ":id_reserva" => $id_reserva
+        ]);
 
         /*
             Al finalizar, la habitación pasa a Limpieza.
@@ -209,12 +265,14 @@ try {
                           WHERE id_habitacion = :id_habitacion";
 
         $stmtHabitacion = $pdo->prepare($sqlHabitacion);
-        $stmtHabitacion->execute([":id_habitacion" => $reserva["id_habitacion"]]);
+
+        $stmtHabitacion->execute([
+            ":id_habitacion" => $reserva["id_habitacion"]
+        ]);
 
         $pdo->commit();
 
-        header("Location: ../../reservas.php?mensaje=finalizada");
-        exit;
+        redirigirReserva("finalizada");
     }
 
     if ($accion === "cancelar") {
@@ -222,8 +280,7 @@ try {
         $id_reserva = intval($_POST["id_reserva"] ?? 0);
 
         if ($id_reserva <= 0) {
-            header("Location: ../../reservas.php?mensaje=error");
-            exit;
+            redirigirReserva("error");
         }
 
         $sqlBuscar = "SELECT id_habitacion 
@@ -232,12 +289,15 @@ try {
                       AND estado = 'Reservada'";
 
         $stmtBuscar = $pdo->prepare($sqlBuscar);
-        $stmtBuscar->execute([":id_reserva" => $id_reserva]);
+
+        $stmtBuscar->execute([
+            ":id_reserva" => $id_reserva
+        ]);
+
         $reserva = $stmtBuscar->fetch(PDO::FETCH_ASSOC);
 
         if (!$reserva) {
-            header("Location: ../../reservas.php?mensaje=error");
-            exit;
+            redirigirReserva("error");
         }
 
         $pdo->beginTransaction();
@@ -247,23 +307,27 @@ try {
                        WHERE id_reserva = :id_reserva";
 
         $stmtReserva = $pdo->prepare($sqlReserva);
-        $stmtReserva->execute([":id_reserva" => $id_reserva]);
+
+        $stmtReserva->execute([
+            ":id_reserva" => $id_reserva
+        ]);
 
         $sqlHabitacion = "UPDATE habitaciones
                           SET estado = 'Disponible'
                           WHERE id_habitacion = :id_habitacion";
 
         $stmtHabitacion = $pdo->prepare($sqlHabitacion);
-        $stmtHabitacion->execute([":id_habitacion" => $reserva["id_habitacion"]]);
+
+        $stmtHabitacion->execute([
+            ":id_habitacion" => $reserva["id_habitacion"]
+        ]);
 
         $pdo->commit();
 
-        header("Location: ../../reservas.php?mensaje=cancelada");
-        exit;
+        redirigirReserva("cancelada");
     }
 
-    header("Location: ../../reservas.php?mensaje=error");
-    exit;
+    redirigirReserva("error");
 
 } catch (PDOException $e) {
 
@@ -271,6 +335,6 @@ try {
         $pdo->rollBack();
     }
 
-    header("Location: ../../reservas.php?mensaje=error");
-    exit;
+    redirigirReserva("error");
+
 }
