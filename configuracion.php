@@ -14,6 +14,8 @@ if ($_SESSION["rol"] !== "Administrador") {
 
 require_once "app/config/database.php";
 
+$tituloPagina = "Configuración del Hotel";
+
 $mensaje = $_GET["mensaje"] ?? "";
 
 $rol = $_SESSION["rol"];
@@ -28,47 +30,10 @@ if (!$configuracion) {
     die("No se encontró la configuración del hotel.");
 }
 
+require_once "app/views/includes/header.php";
+require_once "app/views/includes/sidebar.php";
+
 ?>
-
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Configuración - Hotel Sumaq</title>
-    <link rel="stylesheet" href="public/css/estilos.css">
-</head>
-<body>
-
-<header class="topbar">
-
-    <button class="menu-btn" onclick="toggleMenu()">☰</button>
-
-    <h2>Configuración del Hotel</h2>
-
-    <div class="usuario-info">
-        <span><?php echo htmlspecialchars($nombreUsuario); ?></span>
-        <small><?php echo htmlspecialchars($rol); ?></small>
-    </div>
-
-</header>
-
-<aside id="sidebar" class="sidebar">
-
-    <a href="dashboard.php">Inicio</a>
-    <a href="clientes.php">Clientes</a>
-    <a href="habitaciones.php">Habitaciones</a>
-    <a href="reservas.php">Reservas</a>
-    <a href="pagos.php">Pagos</a>
-    <a href="reportes.php">Reportes</a>
-
-    <?php if ($rol === "Administrador"): ?>
-        <a href="empleados.php">Empleados</a>
-        <a href="configuracion.php">Configuración</a>
-    <?php endif; ?>
-
-    <a href="logout.php" class="salir">Cerrar sesión</a>
-
-</aside>
 
 <main class="contenido">
 
@@ -190,11 +155,4 @@ if (!$configuracion) {
 
 </main>
 
-<script>
-    function toggleMenu() {
-        document.getElementById("sidebar").classList.toggle("mostrar");
-    }
-</script>
-
-</body>
-</html>
+<?php require_once "app/views/includes/footer.php"; ?>

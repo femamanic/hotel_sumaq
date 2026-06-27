@@ -9,6 +9,8 @@ if (!isset($_SESSION["id_usuario"])) {
 
 require_once "app/config/database.php";
 
+$tituloPagina = "Reportes del Sistema";
+
 $rol = $_SESSION["rol"];
 $nombreUsuario = $_SESSION["nombre"];
 
@@ -84,47 +86,10 @@ $sqlMantenimientos = "SELECT
 
 $mantenimientos = $pdo->query($sqlMantenimientos)->fetchAll(PDO::FETCH_ASSOC);
 
+require_once "app/views/includes/header.php";
+require_once "app/views/includes/sidebar.php";
+
 ?>
-
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Reportes - Hotel Sumaq</title>
-    <link rel="stylesheet" href="public/css/estilos.css">
-</head>
-<body>
-
-<header class="topbar">
-
-    <button class="menu-btn" onclick="toggleMenu()">☰</button>
-
-    <h2>Reportes del Sistema</h2>
-
-    <div class="usuario-info">
-        <span><?php echo htmlspecialchars($nombreUsuario); ?></span>
-        <small><?php echo htmlspecialchars($rol); ?></small>
-    </div>
-
-</header>
-
-<aside id="sidebar" class="sidebar">
-
-    <a href="dashboard.php">Inicio</a>
-    <a href="clientes.php">Clientes</a>
-    <a href="habitaciones.php">Habitaciones</a>
-    <a href="reservas.php">Reservas</a>
-    <a href="pagos.php">Pagos</a>
-    <a href="reportes.php">Reportes</a>
-
-    <?php if ($rol === "Administrador"): ?>
-        <a href="empleados.php">Empleados</a>
-        <a href="configuracion.php">Configuración</a>
-    <?php endif; ?>
-
-    <a href="logout.php" class="salir">Cerrar sesión</a>
-
-</aside>
 
 <main class="contenido">
 
@@ -479,11 +444,4 @@ $mantenimientos = $pdo->query($sqlMantenimientos)->fetchAll(PDO::FETCH_ASSOC);
 
 </main>
 
-<script>
-    function toggleMenu() {
-        document.getElementById("sidebar").classList.toggle("mostrar");
-    }
-</script>
-
-</body>
-</html>
+<?php require_once "app/views/includes/footer.php"; ?>
