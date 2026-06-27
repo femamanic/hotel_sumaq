@@ -53,11 +53,6 @@ $error = $_GET["error"] ?? "";
 
             </form>
 
-            <div class="usuarios-prueba">
-                <p><strong>Admin:</strong> admin / 1234</p>
-                <p><strong>Recepción:</strong> recep / 1234</p>
-            </div>
-
         </div>
 
     </div>

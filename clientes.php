@@ -75,7 +75,7 @@ $nombreUsuario = $_SESSION["nombre"];
         <a href="reportes.php">Reportes</a>
 
         <?php if ($rol === "Administrador"): ?>
-            <a href="#">Empleados</a>
+            <a href="empleados.php">Empleados</a>
             <a href="#">Configuración</a>
         <?php endif; ?>
 
