@@ -70,7 +70,7 @@ $nombreUsuario = $_SESSION["nombre"];
         <a href="dashboard.php">Inicio</a>
         <a href="clientes.php">Clientes</a>
         <a href="#">Habitaciones</a>
-        <a href="#">Reservas</a>
+        <a href="reservas.php">Reservas</a>
         <a href="#">Pagos</a>
         <a href="#">Reportes</a>
 

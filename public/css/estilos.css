@@ -372,3 +372,28 @@ th {
 .btn-tabla.mantenimiento {
     background: #fd7e14;
 }
+
+.estado.checkin {
+    background: #198754;
+}
+
+.estado.finalizada {
+    background: #6c757d;
+}
+
+.estado.cancelada {
+    background: #dc3545;
+}
+
+.btn-tabla.checkin {
+    background: #198754;
+}
+
+.btn-tabla.finalizar {
+    background: #6c757d;
+}
+
+.texto-suave {
+    color: #777;
+    font-size: 13px;
+}

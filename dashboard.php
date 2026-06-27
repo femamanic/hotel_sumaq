@@ -48,7 +48,7 @@ $nombre = $_SESSION["nombre"];
         <a href="dashboard.php">Inicio</a>
         <a href="clientes.php">Clientes</a>
         <a href="habitaciones.php">Habitaciones</a>
-        <a href="#">Reservas</a>
+        <a href="reservas.php">Reservas</a>
         <a href="#">Pagos</a>
         <a href="#">Reportes</a>
 
