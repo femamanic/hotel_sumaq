@@ -125,3 +125,37 @@ INSERT INTO habitaciones(numero, tipo, capacidad, precio_noche, estado) VALUES
 ('302', 'Simple', 1, 60.00, 'Disponible'),
 ('303', 'Simple', 1, 60.00, 'Ocupada'),
 ('304', 'Matrimonial', 2, 130.00, 'Ocupada');
+
+USE hotel_sumaq;
+
+CREATE TABLE IF NOT EXISTS parametros_hotel (
+    id_parametro INT AUTO_INCREMENT PRIMARY KEY,
+    nombre_hotel VARCHAR(150) NOT NULL DEFAULT 'Hotel Sumaq',
+    moneda VARCHAR(10) NOT NULL DEFAULT 'PEN',
+    impuesto DECIMAL(5,2) NOT NULL DEFAULT 18.00,
+    hora_checkin TIME NOT NULL DEFAULT '14:00:00',
+    hora_checkout TIME NOT NULL DEFAULT '12:00:00',
+    politica_cancelacion TEXT,
+    fecha_actualizacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+INSERT INTO parametros_hotel (
+    id_parametro,
+    nombre_hotel,
+    moneda,
+    impuesto,
+    hora_checkin,
+    hora_checkout,
+    politica_cancelacion
+)
+VALUES (
+    1,
+    'Hotel Sumaq',
+    'PEN',
+    18.00,
+    '14:00:00',
+    '12:00:00',
+    'Las cancelaciones deben realizarse con al menos 24 horas de anticipación.'
+)
+ON DUPLICATE KEY UPDATE
+    nombre_hotel = nombre_hotel;

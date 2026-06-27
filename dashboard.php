@@ -54,7 +54,7 @@ $nombre = $_SESSION["nombre"];
 
         <?php if ($rol === "Administrador"): ?>
             <a href="empleados.php">Empleados</a>
-            <a href="#">Configuración</a>
+            <a href="configuracion.php">Configuración</a>
         <?php endif; ?>
 
         <a href="logout.php" class="salir">Cerrar sesión</a>
