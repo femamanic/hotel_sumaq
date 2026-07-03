@@ -9,15 +9,30 @@ if (!isset($_SESSION["id_usuario"])) {
 
 require_once "../config/database.php";
 
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../../pagos.php?mensaje=error");
+    exit;
+}
+
+function redirigirPago($mensaje)
+{
+    header("Location: ../../pagos.php?mensaje=" . $mensaje);
+    exit;
+}
+
 /*
     Función para generar un número de boleta único
     usando la fecha actual y el ID del pago.
 */
-function generarNumeroBoleta($id_pago) {
+function generarNumeroBoleta($id_pago)
+{
     return "BOL-" . date("Ymd") . "-" . str_pad($id_pago, 5, "0", STR_PAD_LEFT);
 }
 
 $accion = $_POST["accion"] ?? "";
+
+$metodosPermitidos = ["Efectivo", "Tarjeta", "Yape", "Plin", "Transferencia"];
+$estadosPermitidos = ["Pagado", "Pendiente"];
 
 try {
 
@@ -34,19 +49,15 @@ try {
         $metodo_pago = trim($_POST["metodo_pago"] ?? "");
         $estado = trim($_POST["estado"] ?? "Pagado");
 
-        $metodosPermitidos = ["Efectivo", "Tarjeta", "Yape", "Plin", "Transferencia"];
-        $estadosPermitidos = ["Pagado", "Pendiente"];
-
         if (
             $id_reserva <= 0 ||
             $monto_total <= 0 ||
             $descuento < 0 ||
             $descuento > $monto_total ||
-            !in_array($metodo_pago, $metodosPermitidos) ||
-            !in_array($estado, $estadosPermitidos)
+            !in_array($metodo_pago, $metodosPermitidos, true) ||
+            !in_array($estado, $estadosPermitidos, true)
         ) {
-            header("Location: ../../pagos.php?mensaje=monto");
-            exit;
+            redirigirPago("monto");
         }
 
         $monto_final = $monto_total - $descuento;
@@ -54,13 +65,20 @@ try {
         /*
             Verificar que la reserva exista antes de registrar el pago.
         */
-        $sqlReserva = "SELECT COUNT(*) FROM reservas WHERE id_reserva = :id_reserva";
-        $stmtReserva = $pdo->prepare($sqlReserva);
-        $stmtReserva->execute([":id_reserva" => $id_reserva]);
+        $sqlReserva = "SELECT id_reserva 
+                       FROM reservas 
+                       WHERE id_reserva = :id_reserva";
 
-        if ($stmtReserva->fetchColumn() == 0) {
-            header("Location: ../../pagos.php?mensaje=error");
-            exit;
+        $stmtReserva = $pdo->prepare($sqlReserva);
+
+        $stmtReserva->execute([
+            ":id_reserva" => $id_reserva
+        ]);
+
+        $reserva = $stmtReserva->fetch(PDO::FETCH_ASSOC);
+
+        if (!$reserva) {
+            redirigirPago("error");
         }
 
         $pdo->beginTransaction();
@@ -124,8 +142,7 @@ try {
 
         $pdo->commit();
 
-        header("Location: ../../pagos.php?mensaje=registrado");
-        exit;
+        redirigirPago("registrado");
     }
 
     /*
@@ -137,8 +154,7 @@ try {
         $id_pago = intval($_POST["id_pago"] ?? 0);
 
         if ($id_pago <= 0) {
-            header("Location: ../../pagos.php?mensaje=error");
-            exit;
+            redirigirPago("error");
         }
 
         $sqlBuscar = "SELECT id_pago, monto_final
@@ -147,13 +163,15 @@ try {
                       AND estado = 'Pendiente'";
 
         $stmtBuscar = $pdo->prepare($sqlBuscar);
-        $stmtBuscar->execute([":id_pago" => $id_pago]);
+
+        $stmtBuscar->execute([
+            ":id_pago" => $id_pago
+        ]);
 
         $pago = $stmtBuscar->fetch(PDO::FETCH_ASSOC);
 
         if (!$pago) {
-            header("Location: ../../pagos.php?mensaje=error");
-            exit;
+            redirigirPago("error");
         }
 
         $pdo->beginTransaction();
@@ -163,15 +181,24 @@ try {
                           WHERE id_pago = :id_pago";
 
         $stmtActualizar = $pdo->prepare($sqlActualizar);
-        $stmtActualizar->execute([":id_pago" => $id_pago]);
+
+        $stmtActualizar->execute([
+            ":id_pago" => $id_pago
+        ]);
 
         /*
             Verificar si el pago ya tenía boleta.
             Si no tenía, se crea una nueva boleta.
         */
-        $sqlExisteBoleta = "SELECT COUNT(*) FROM boletas WHERE id_pago = :id_pago";
+        $sqlExisteBoleta = "SELECT COUNT(*) 
+                            FROM boletas 
+                            WHERE id_pago = :id_pago";
+
         $stmtExisteBoleta = $pdo->prepare($sqlExisteBoleta);
-        $stmtExisteBoleta->execute([":id_pago" => $id_pago]);
+
+        $stmtExisteBoleta->execute([
+            ":id_pago" => $id_pago
+        ]);
 
         if ($stmtExisteBoleta->fetchColumn() == 0) {
 
@@ -199,8 +226,7 @@ try {
 
         $pdo->commit();
 
-        header("Location: ../../pagos.php?mensaje=pagado");
-        exit;
+        redirigirPago("pagado");
     }
 
     /*
@@ -212,8 +238,7 @@ try {
         $id_pago = intval($_POST["id_pago"] ?? 0);
 
         if ($id_pago <= 0) {
-            header("Location: ../../pagos.php?mensaje=error");
-            exit;
+            redirigirPago("error");
         }
 
         $sqlBuscar = "SELECT monto_final 
@@ -222,13 +247,15 @@ try {
                       AND estado = 'Pagado'";
 
         $stmtBuscar = $pdo->prepare($sqlBuscar);
-        $stmtBuscar->execute([":id_pago" => $id_pago]);
+
+        $stmtBuscar->execute([
+            ":id_pago" => $id_pago
+        ]);
 
         $pago = $stmtBuscar->fetch(PDO::FETCH_ASSOC);
 
         if (!$pago) {
-            header("Location: ../../pagos.php?mensaje=error");
-            exit;
+            redirigirPago("error");
         }
 
         $pdo->beginTransaction();
@@ -238,7 +265,10 @@ try {
                     WHERE id_pago = :id_pago";
 
         $stmtPago = $pdo->prepare($sqlPago);
-        $stmtPago->execute([":id_pago" => $id_pago]);
+
+        $stmtPago->execute([
+            ":id_pago" => $id_pago
+        ]);
 
         $sqlReembolso = "INSERT INTO reembolsos(
                             id_pago,
@@ -263,12 +293,10 @@ try {
 
         $pdo->commit();
 
-        header("Location: ../../pagos.php?mensaje=reembolsado");
-        exit;
+        redirigirPago("reembolsado");
     }
 
-    header("Location: ../../pagos.php?mensaje=error");
-    exit;
+    redirigirPago("error");
 
 } catch (PDOException $e) {
 
@@ -276,6 +304,6 @@ try {
         $pdo->rollBack();
     }
 
-    header("Location: ../../pagos.php?mensaje=error");
-    exit;
+    redirigirPago("error");
+
 }

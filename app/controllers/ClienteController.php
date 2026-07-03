@@ -9,6 +9,17 @@ if (!isset($_SESSION["id_usuario"])) {
 
 require_once "../config/database.php";
 
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../../clientes.php?mensaje=error");
+    exit;
+}
+
+function redirigirCliente($mensaje)
+{
+    header("Location: ../../clientes.php?mensaje=" . $mensaje);
+    exit;
+}
+
 $accion = $_POST["accion"] ?? "";
 
 try {
@@ -22,18 +33,29 @@ try {
         $email = trim($_POST["email"] ?? "");
         $puntos = intval($_POST["puntos"] ?? 0);
 
-        if ($nombre === "" || $apellido === "" || $dni === "") {
-            header("Location: ../../clientes.php?mensaje=error");
-            exit;
+        if ($puntos < 0) {
+            $puntos = 0;
         }
 
-        $sqlVerificar = "SELECT COUNT(*) FROM clientes WHERE dni = :dni";
+        if ($nombre === "" || $apellido === "" || $dni === "") {
+            redirigirCliente("error");
+        }
+
+        if ($email !== "" && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            redirigirCliente("error");
+        }
+
+        $sqlVerificar = "SELECT COUNT(*) 
+                         FROM clientes 
+                         WHERE dni = :dni";
+
         $stmtVerificar = $pdo->prepare($sqlVerificar);
-        $stmtVerificar->execute([":dni" => $dni]);
+        $stmtVerificar->execute([
+            ":dni" => $dni
+        ]);
 
         if ($stmtVerificar->fetchColumn() > 0) {
-            header("Location: ../../clientes.php?mensaje=duplicado");
-            exit;
+            redirigirCliente("duplicado");
         }
 
         $sql = "INSERT INTO clientes(nombre, apellido, dni, telefono, email, puntos, estado)
@@ -50,8 +72,7 @@ try {
             ":puntos" => $puntos
         ]);
 
-        header("Location: ../../clientes.php?mensaje=registrado");
-        exit;
+        redirigirCliente("registrado");
     }
 
     if ($accion === "actualizar") {
@@ -64,13 +85,22 @@ try {
         $email = trim($_POST["email"] ?? "");
         $puntos = intval($_POST["puntos"] ?? 0);
 
-        if ($id_cliente <= 0 || $nombre === "" || $apellido === "" || $dni === "") {
-            header("Location: ../../clientes.php?mensaje=error");
-            exit;
+        if ($puntos < 0) {
+            $puntos = 0;
         }
 
-        $sqlVerificar = "SELECT COUNT(*) FROM clientes 
-                         WHERE dni = :dni AND id_cliente != :id_cliente";
+        if ($id_cliente <= 0 || $nombre === "" || $apellido === "" || $dni === "") {
+            redirigirCliente("error");
+        }
+
+        if ($email !== "" && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            redirigirCliente("error");
+        }
+
+        $sqlVerificar = "SELECT COUNT(*) 
+                         FROM clientes 
+                         WHERE dni = :dni 
+                         AND id_cliente != :id_cliente";
 
         $stmtVerificar = $pdo->prepare($sqlVerificar);
 
@@ -80,8 +110,7 @@ try {
         ]);
 
         if ($stmtVerificar->fetchColumn() > 0) {
-            header("Location: ../../clientes.php?mensaje=duplicado");
-            exit;
+            redirigirCliente("duplicado");
         }
 
         $sql = "UPDATE clientes
@@ -105,8 +134,7 @@ try {
             ":id_cliente" => $id_cliente
         ]);
 
-        header("Location: ../../clientes.php?mensaje=actualizado");
-        exit;
+        redirigirCliente("actualizado");
     }
 
     if ($accion === "eliminar") {
@@ -114,8 +142,7 @@ try {
         $id_cliente = intval($_POST["id_cliente"] ?? 0);
 
         if ($id_cliente <= 0) {
-            header("Location: ../../clientes.php?mensaje=error");
-            exit;
+            redirigirCliente("error");
         }
 
         $sql = "UPDATE clientes
@@ -123,10 +150,12 @@ try {
                 WHERE id_cliente = :id_cliente";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([":id_cliente" => $id_cliente]);
 
-        header("Location: ../../clientes.php?mensaje=eliminado");
-        exit;
+        $stmt->execute([
+            ":id_cliente" => $id_cliente
+        ]);
+
+        redirigirCliente("eliminado");
     }
 
     if ($accion === "reactivar") {
@@ -134,8 +163,7 @@ try {
         $id_cliente = intval($_POST["id_cliente"] ?? 0);
 
         if ($id_cliente <= 0) {
-            header("Location: ../../clientes.php?mensaje=error");
-            exit;
+            redirigirCliente("error");
         }
 
         $sql = "UPDATE clientes
@@ -143,18 +171,18 @@ try {
                 WHERE id_cliente = :id_cliente";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([":id_cliente" => $id_cliente]);
 
-        header("Location: ../../clientes.php?mensaje=reactivado");
-        exit;
+        $stmt->execute([
+            ":id_cliente" => $id_cliente
+        ]);
+
+        redirigirCliente("reactivado");
     }
 
-    header("Location: ../../clientes.php?mensaje=error");
-    exit;
+    redirigirCliente("error");
 
 } catch (PDOException $e) {
 
-    header("Location: ../../clientes.php?mensaje=error");
-    exit;
+    redirigirCliente("error");
 
 }

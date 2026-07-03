@@ -5,7 +5,6 @@ $rol = $_SESSION["rol"] ?? "";
 ?>
 
 <aside id="sidebar" class="sidebar">
-
     <a href="dashboard.php">Inicio</a>
     <a href="clientes.php">Clientes</a>
     <a href="habitaciones.php">Habitaciones</a>
@@ -19,5 +18,4 @@ $rol = $_SESSION["rol"] ?? "";
     <?php endif; ?>
 
     <a href="logout.php" class="salir">Cerrar sesión</a>
-
 </aside>

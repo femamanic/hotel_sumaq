@@ -108,8 +108,6 @@ require_once "app/views/includes/sidebar.php";
 
 ?>
 
-
-
 <main class="contenido">
 
     <h1>Pagos</h1>
@@ -161,15 +159,20 @@ require_once "app/views/includes/sidebar.php";
 
     <section class="panel">
 
-        <h2>Nuevo Pago</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Nuevo Pago</h2>
+                <p>Registre pagos asociados a reservas activas o finalizadas.</p>
+            </div>
+        </div>
 
         <form action="app/controllers/PagoController.php" method="POST" class="form-grid">
 
             <input type="hidden" name="accion" value="registrar">
 
             <div>
-                <label>Reserva</label>
-                <select name="id_reserva" required>
+                <label for="id_reserva">Reserva</label>
+                <select id="id_reserva" name="id_reserva" required>
                     <option value="">Seleccione reserva</option>
 
                     <?php foreach ($reservas as $reserva): ?>
@@ -188,18 +191,18 @@ require_once "app/views/includes/sidebar.php";
             </div>
 
             <div>
-                <label>Monto total</label>
-                <input type="number" name="monto_total" step="0.01" min="0" required>
+                <label for="monto_total">Monto total</label>
+                <input type="number" id="monto_total" name="monto_total" step="0.01" min="0" required>
             </div>
 
             <div>
-                <label>Descuento</label>
-                <input type="number" name="descuento" step="0.01" min="0" value="0">
+                <label for="descuento">Descuento</label>
+                <input type="number" id="descuento" name="descuento" step="0.01" min="0" value="0">
             </div>
 
             <div>
-                <label>Método de pago</label>
-                <select name="metodo_pago" required>
+                <label for="metodo_pago">Método de pago</label>
+                <select id="metodo_pago" name="metodo_pago" required>
                     <option value="Efectivo">Efectivo</option>
                     <option value="Tarjeta">Tarjeta</option>
                     <option value="Yape">Yape</option>
@@ -209,8 +212,8 @@ require_once "app/views/includes/sidebar.php";
             </div>
 
             <div>
-                <label>Estado</label>
-                <select name="estado" required>
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" required>
                     <option value="Pagado">Pagado</option>
                     <option value="Pendiente">Pendiente</option>
                 </select>
@@ -224,13 +227,19 @@ require_once "app/views/includes/sidebar.php";
 
     </section>
 
-    <section class="panel">
+    <section class="panel panel-busqueda">
 
-        <h2>Buscar Pago</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Buscar Pago</h2>
+                <p>Filtre pagos por cliente, documento, habitación, boleta, método o estado.</p>
+            </div>
+        </div>
 
         <form method="GET" action="pagos.php" class="busqueda-form">
 
-            <input type="text" name="buscar" placeholder="Buscar por cliente, DNI, habitación, boleta o método"
+            <input type="text" id="buscar" name="buscar"
+                   placeholder="Buscar por cliente, DNI, habitación, boleta o método"
                    value="<?php echo htmlspecialchars($buscar); ?>">
 
             <button type="submit">Buscar</button>
@@ -243,130 +252,139 @@ require_once "app/views/includes/sidebar.php";
 
     <section class="panel">
 
-        <h2>Historial de Pagos</h2>
+        <div class="panel-header">
+            <div>
+                <h2>Historial de Pagos</h2>
+                <p>Listado de pagos registrados, boletas generadas, estados y acciones disponibles.</p>
+            </div>
+        </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Boleta</th>
-                    <th>Reserva</th>
-                    <th>Cliente</th>
-                    <th>Habitación</th>
-                    <th>Monto</th>
-                    <th>Descuento</th>
-                    <th>Total Final</th>
-                    <th>Método</th>
-                    <th>Estado</th>
-                    <th>Fecha</th>
-                    <th>Acción</th>
-                </tr>
-            </thead>
+        <div class="tabla-responsive">
 
-            <tbody>
-
-            <?php if (count($pagos) > 0): ?>
-
-                <?php foreach ($pagos as $pago): ?>
-
-                    <?php
-                        if ($pago["estado"] === "Pagado") {
-                            $claseEstado = "pagado";
-                        } elseif ($pago["estado"] === "Pendiente") {
-                            $claseEstado = "pendiente";
-                        } else {
-                            $claseEstado = "reembolsado";
-                        }
-                    ?>
-
+            <table>
+                <thead>
                     <tr>
-                        <td><?php echo $pago["id_pago"]; ?></td>
-
-                        <td>
-                            <?php echo htmlspecialchars($pago["numero_boleta"] ?? "Sin boleta"); ?>
-                        </td>
-
-                        <td>#<?php echo $pago["id_reserva"]; ?></td>
-
-                        <td>
-                            <?php echo htmlspecialchars($pago["nombre"] . " " . $pago["apellido"]); ?>
-                        </td>
-
-                        <td><?php echo htmlspecialchars($pago["numero"]); ?></td>
-
-                        <td>S/ <?php echo number_format($pago["monto_total"], 2); ?></td>
-
-                        <td>S/ <?php echo number_format($pago["descuento"], 2); ?></td>
-
-                        <td>S/ <?php echo number_format($pago["monto_final"], 2); ?></td>
-
-                        <td><?php echo htmlspecialchars($pago["metodo_pago"]); ?></td>
-
-                        <td>
-                            <span class="estado <?php echo $claseEstado; ?>">
-                                <?php echo htmlspecialchars($pago["estado"]); ?>
-                            </span>
-                        </td>
-
-                        <td><?php echo htmlspecialchars($pago["fecha_pago"]); ?></td>
-
-                        <td>
-
-                            <?php if ($pago["estado"] === "Pendiente"): ?>
-
-                                <form action="app/controllers/PagoController.php"
-                                      method="POST"
-                                      class="form-inline"
-                                      onsubmit="return confirm('¿Confirmar este pago como pagado?');">
-
-                                    <input type="hidden" name="accion" value="marcar_pagado">
-                                    <input type="hidden" name="id_pago" value="<?php echo $pago["id_pago"]; ?>">
-
-                                    <button type="submit" class="btn-tabla pagar">
-                                        Marcar pagado
-                                    </button>
-
-                                </form>
-
-                            <?php elseif ($pago["estado"] === "Pagado"): ?>
-
-                                <form action="app/controllers/PagoController.php"
-                                      method="POST"
-                                      class="form-inline"
-                                      onsubmit="return confirm('¿Marcar este pago como reembolsado?');">
-
-                                    <input type="hidden" name="accion" value="reembolsar">
-                                    <input type="hidden" name="id_pago" value="<?php echo $pago["id_pago"]; ?>">
-
-                                    <button type="submit" class="btn-tabla eliminar">
-                                        Reembolso
-                                    </button>
-
-                                </form>
-
-                            <?php else: ?>
-
-                                <span class="texto-suave">Sin acciones</span>
-
-                            <?php endif; ?>
-
-                        </td>
+                        <th>ID</th>
+                        <th>Boleta</th>
+                        <th>Reserva</th>
+                        <th>Cliente</th>
+                        <th>Habitación</th>
+                        <th>Monto</th>
+                        <th>Descuento</th>
+                        <th>Total Final</th>
+                        <th>Método</th>
+                        <th>Estado</th>
+                        <th>Fecha</th>
+                        <th>Acción</th>
                     </tr>
+                </thead>
 
-                <?php endforeach; ?>
+                <tbody>
 
-            <?php else: ?>
+                    <?php if (count($pagos) > 0): ?>
 
-                <tr>
-                    <td colspan="12" class="texto-centro">
-                        No se encontraron pagos registrados.
-                    </td>
-                </tr>
+                        <?php foreach ($pagos as $pago): ?>
 
-            <?php endif; ?>
+                            <?php
+                            if ($pago["estado"] === "Pagado") {
+                                $claseEstado = "pagado";
+                            } elseif ($pago["estado"] === "Pendiente") {
+                                $claseEstado = "pendiente";
+                            } else {
+                                $claseEstado = "reembolsado";
+                            }
+                            ?>
 
-            </tbody>
-        </table>
+                            <tr>
+                                <td><?php echo $pago["id_pago"]; ?></td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($pago["numero_boleta"] ?? "Sin boleta"); ?>
+                                </td>
+
+                                <td>#<?php echo $pago["id_reserva"]; ?></td>
+
+                                <td>
+                                    <?php echo htmlspecialchars($pago["nombre"] . " " . $pago["apellido"]); ?>
+                                </td>
+
+                                <td><?php echo htmlspecialchars($pago["numero"]); ?></td>
+
+                                <td>S/ <?php echo number_format($pago["monto_total"], 2); ?></td>
+
+                                <td>S/ <?php echo number_format($pago["descuento"], 2); ?></td>
+
+                                <td>S/ <?php echo number_format($pago["monto_final"], 2); ?></td>
+
+                                <td><?php echo htmlspecialchars($pago["metodo_pago"]); ?></td>
+
+                                <td>
+                                    <span class="estado <?php echo $claseEstado; ?>">
+                                        <?php echo htmlspecialchars($pago["estado"]); ?>
+                                    </span>
+                                </td>
+
+                                <td><?php echo htmlspecialchars($pago["fecha_pago"]); ?></td>
+
+                                <td>
+
+                                    <?php if ($pago["estado"] === "Pendiente"): ?>
+
+                                        <form action="app/controllers/PagoController.php"
+                                              method="POST"
+                                              class="form-inline"
+                                              data-confirm="¿Confirmar este pago como pagado?">
+
+                                            <input type="hidden" name="accion" value="marcar_pagado">
+                                            <input type="hidden" name="id_pago" value="<?php echo $pago["id_pago"]; ?>">
+
+                                            <button type="submit" class="btn-tabla pagar">
+                                                Marcar pagado
+                                            </button>
+
+                                        </form>
+
+                                    <?php elseif ($pago["estado"] === "Pagado"): ?>
+
+                                        <form action="app/controllers/PagoController.php"
+                                              method="POST"
+                                              class="form-inline"
+                                              data-confirm="¿Marcar este pago como reembolsado?">
+
+                                            <input type="hidden" name="accion" value="reembolsar">
+                                            <input type="hidden" name="id_pago" value="<?php echo $pago["id_pago"]; ?>">
+
+                                            <button type="submit" class="btn-tabla eliminar">
+                                                Reembolso
+                                            </button>
+
+                                        </form>
+
+                                    <?php else: ?>
+
+                                        <span class="texto-suave">Sin acciones</span>
+
+                                    <?php endif; ?>
+
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    <?php else: ?>
+
+                        <tr>
+                            <td colspan="12" class="texto-centro">
+                                No se encontraron pagos registrados.
+                            </td>
+                        </tr>
+
+                    <?php endif; ?>
+
+                </tbody>
+            </table>
+
+        </div>
 
     </section>
 

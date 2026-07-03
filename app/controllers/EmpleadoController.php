@@ -14,7 +14,26 @@ if ($_SESSION["rol"] !== "Administrador") {
 
 require_once "../config/database.php";
 
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../../empleados.php?mensaje=error");
+    exit;
+}
+
+function redirigirEmpleado($mensaje)
+{
+    header("Location: ../../empleados.php?mensaje=" . $mensaje);
+    exit;
+}
+
 $accion = $_POST["accion"] ?? "";
+
+$cargosPermitidos = [
+    "Administrador",
+    "Recepcionista",
+    "Limpieza",
+    "Mantenimiento",
+    "Cocina"
+];
 
 try {
 
@@ -27,18 +46,32 @@ try {
         $telefono = trim($_POST["telefono"] ?? "");
         $email = trim($_POST["email"] ?? "");
 
-        if ($nombre === "" || $apellido === "" || $dni === "" || $cargo === "") {
-            header("Location: ../../empleados.php?mensaje=error");
-            exit;
+        if (
+            $nombre === "" ||
+            $apellido === "" ||
+            $dni === "" ||
+            $cargo === "" ||
+            !in_array($cargo, $cargosPermitidos, true)
+        ) {
+            redirigirEmpleado("error");
         }
 
-        $sqlVerificar = "SELECT COUNT(*) FROM empleados WHERE dni = :dni";
+        if ($email !== "" && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            redirigirEmpleado("error");
+        }
+
+        $sqlVerificar = "SELECT COUNT(*) 
+                         FROM empleados 
+                         WHERE dni = :dni";
+
         $stmtVerificar = $pdo->prepare($sqlVerificar);
-        $stmtVerificar->execute([":dni" => $dni]);
+
+        $stmtVerificar->execute([
+            ":dni" => $dni
+        ]);
 
         if ($stmtVerificar->fetchColumn() > 0) {
-            header("Location: ../../empleados.php?mensaje=duplicado");
-            exit;
+            redirigirEmpleado("duplicado");
         }
 
         $sql = "INSERT INTO empleados(nombre, apellido, dni, cargo, telefono, email, estado)
@@ -55,8 +88,7 @@ try {
             ":email" => $email
         ]);
 
-        header("Location: ../../empleados.php?mensaje=registrado");
-        exit;
+        redirigirEmpleado("registrado");
     }
 
     if ($accion === "actualizar") {
@@ -69,12 +101,23 @@ try {
         $telefono = trim($_POST["telefono"] ?? "");
         $email = trim($_POST["email"] ?? "");
 
-        if ($id_empleado <= 0 || $nombre === "" || $apellido === "" || $dni === "" || $cargo === "") {
-            header("Location: ../../empleados.php?mensaje=error");
-            exit;
+        if (
+            $id_empleado <= 0 ||
+            $nombre === "" ||
+            $apellido === "" ||
+            $dni === "" ||
+            $cargo === "" ||
+            !in_array($cargo, $cargosPermitidos, true)
+        ) {
+            redirigirEmpleado("error");
         }
 
-        $sqlVerificar = "SELECT COUNT(*) FROM empleados 
+        if ($email !== "" && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            redirigirEmpleado("error");
+        }
+
+        $sqlVerificar = "SELECT COUNT(*) 
+                         FROM empleados 
                          WHERE dni = :dni 
                          AND id_empleado != :id_empleado";
 
@@ -86,8 +129,7 @@ try {
         ]);
 
         if ($stmtVerificar->fetchColumn() > 0) {
-            header("Location: ../../empleados.php?mensaje=duplicado");
-            exit;
+            redirigirEmpleado("duplicado");
         }
 
         $sql = "UPDATE empleados
@@ -111,8 +153,7 @@ try {
             ":id_empleado" => $id_empleado
         ]);
 
-        header("Location: ../../empleados.php?mensaje=actualizado");
-        exit;
+        redirigirEmpleado("actualizado");
     }
 
     if ($accion === "desactivar") {
@@ -120,8 +161,7 @@ try {
         $id_empleado = intval($_POST["id_empleado"] ?? 0);
 
         if ($id_empleado <= 0) {
-            header("Location: ../../empleados.php?mensaje=error");
-            exit;
+            redirigirEmpleado("error");
         }
 
         $sql = "UPDATE empleados
@@ -129,10 +169,12 @@ try {
                 WHERE id_empleado = :id_empleado";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([":id_empleado" => $id_empleado]);
 
-        header("Location: ../../empleados.php?mensaje=desactivado");
-        exit;
+        $stmt->execute([
+            ":id_empleado" => $id_empleado
+        ]);
+
+        redirigirEmpleado("desactivado");
     }
 
     if ($accion === "reactivar") {
@@ -140,8 +182,7 @@ try {
         $id_empleado = intval($_POST["id_empleado"] ?? 0);
 
         if ($id_empleado <= 0) {
-            header("Location: ../../empleados.php?mensaje=error");
-            exit;
+            redirigirEmpleado("error");
         }
 
         $sql = "UPDATE empleados
@@ -149,17 +190,18 @@ try {
                 WHERE id_empleado = :id_empleado";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([":id_empleado" => $id_empleado]);
 
-        header("Location: ../../empleados.php?mensaje=reactivado");
-        exit;
+        $stmt->execute([
+            ":id_empleado" => $id_empleado
+        ]);
+
+        redirigirEmpleado("reactivado");
     }
 
-    header("Location: ../../empleados.php?mensaje=error");
-    exit;
+    redirigirEmpleado("error");
 
 } catch (PDOException $e) {
 
-    header("Location: ../../empleados.php?mensaje=error");
-    exit;
+    redirigirEmpleado("error");
+
 }

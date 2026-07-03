@@ -48,121 +48,141 @@ require_once "app/views/includes/sidebar.php";
 
 ?>
 
-    <main class="contenido">
+<main class="contenido">
 
-        <h1>Clientes</h1>
-        <p class="subtitulo">Registro, consulta y mantenimiento de huéspedes del hotel.</p>
+    <h1>Clientes</h1>
+    <p class="subtitulo">Registro, consulta y mantenimiento de huéspedes del hotel.</p>
 
-        <?php if ($mensaje === "registrado"): ?>
-            <div class="alerta-exito">Cliente registrado correctamente.</div>
-        <?php endif; ?>
+    <?php if ($mensaje === "registrado"): ?>
+        <div class="alerta-exito">Cliente registrado correctamente.</div>
+    <?php endif; ?>
 
-        <?php if ($mensaje === "actualizado"): ?>
-            <div class="alerta-exito">Cliente actualizado correctamente.</div>
-        <?php endif; ?>
+    <?php if ($mensaje === "actualizado"): ?>
+        <div class="alerta-exito">Cliente actualizado correctamente.</div>
+    <?php endif; ?>
 
-        <?php if ($mensaje === "eliminado"): ?>
-            <div class="alerta-exito">Cliente desactivado correctamente.</div>
-        <?php endif; ?>
+    <?php if ($mensaje === "eliminado"): ?>
+        <div class="alerta-exito">Cliente desactivado correctamente.</div>
+    <?php endif; ?>
 
-        <?php if ($mensaje === "reactivado"): ?>
-            <div class="alerta-exito">Cliente reactivado correctamente.</div>
-        <?php endif; ?>
+    <?php if ($mensaje === "reactivado"): ?>
+        <div class="alerta-exito">Cliente reactivado correctamente.</div>
+    <?php endif; ?>
 
-        <?php if ($mensaje === "duplicado"): ?>
-            <div class="alerta-error">Ya existe un cliente registrado con ese DNI.</div>
-        <?php endif; ?>
+    <?php if ($mensaje === "duplicado"): ?>
+        <div class="alerta-error">Ya existe un cliente registrado con ese DNI.</div>
+    <?php endif; ?>
 
-        <?php if ($mensaje === "error"): ?>
-            <div class="alerta-error">No se pudo procesar la operación.</div>
-        <?php endif; ?>
+    <?php if ($mensaje === "error"): ?>
+        <div class="alerta-error">No se pudo procesar la operación.</div>
+    <?php endif; ?>
 
-        <section class="panel">
+    <section class="panel">
 
-            <h2>
-                <?php echo $clienteEditar ? "Editar Cliente" : "Nuevo Cliente"; ?>
-            </h2>
+        <div class="panel-header">
+            <div>
+                <h2>
+                    <?php echo $clienteEditar ? "Editar Cliente" : "Nuevo Cliente"; ?>
+                </h2>
+                <p>
+                    <?php echo $clienteEditar ? "Actualice la información del huésped seleccionado." : "Registre un nuevo huésped en el sistema."; ?>
+                </p>
+            </div>
+        </div>
 
-            <form action="app/controllers/ClienteController.php" method="POST" class="form-grid">
+        <form action="app/controllers/ClienteController.php" method="POST" class="form-grid">
 
-                <input type="hidden" name="accion" value="<?php echo $clienteEditar ? "actualizar" : "registrar"; ?>">
+            <input type="hidden" name="accion" value="<?php echo $clienteEditar ? "actualizar" : "registrar"; ?>">
 
-                <?php if ($clienteEditar): ?>
-                    <input type="hidden" name="id_cliente" value="<?php echo $clienteEditar["id_cliente"]; ?>">
-                <?php endif; ?>
+            <?php if ($clienteEditar): ?>
+                <input type="hidden" name="id_cliente" value="<?php echo $clienteEditar["id_cliente"]; ?>">
+            <?php endif; ?>
 
-                <div>
-                    <label>Nombre</label>
-                    <input type="text" name="nombre" required
-                           value="<?php echo htmlspecialchars($clienteEditar["nombre"] ?? ""); ?>">
-                </div>
+            <div>
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" required
+                       value="<?php echo htmlspecialchars($clienteEditar["nombre"] ?? ""); ?>">
+            </div>
 
-                <div>
-                    <label>Apellido</label>
-                    <input type="text" name="apellido" required
-                           value="<?php echo htmlspecialchars($clienteEditar["apellido"] ?? ""); ?>">
-                </div>
+            <div>
+                <label for="apellido">Apellido</label>
+                <input type="text" id="apellido" name="apellido" required
+                       value="<?php echo htmlspecialchars($clienteEditar["apellido"] ?? ""); ?>">
+            </div>
 
-                <div>
-                    <label>DNI / Pasaporte</label>
-                    <input type="text" name="dni" required
-                           value="<?php echo htmlspecialchars($clienteEditar["dni"] ?? ""); ?>">
-                </div>
+            <div>
+                <label for="dni">DNI / Pasaporte</label>
+                <input type="text" id="dni" name="dni" required
+                       value="<?php echo htmlspecialchars($clienteEditar["dni"] ?? ""); ?>">
+            </div>
 
-                <div>
-                    <label>Teléfono</label>
-                    <input type="text" name="telefono"
-                           value="<?php echo htmlspecialchars($clienteEditar["telefono"] ?? ""); ?>">
-                </div>
+            <div>
+                <label for="telefono">Teléfono</label>
+                <input type="text" id="telefono" name="telefono"
+                       value="<?php echo htmlspecialchars($clienteEditar["telefono"] ?? ""); ?>">
+            </div>
 
-                <div>
-                    <label>Correo</label>
-                    <input type="email" name="email"
-                           value="<?php echo htmlspecialchars($clienteEditar["email"] ?? ""); ?>">
-                </div>
+            <div>
+                <label for="email">Correo</label>
+                <input type="email" id="email" name="email"
+                       value="<?php echo htmlspecialchars($clienteEditar["email"] ?? ""); ?>">
+            </div>
 
-                <div>
-                    <label>Puntos</label>
-                    <input type="number" name="puntos" min="0"
-                           value="<?php echo htmlspecialchars($clienteEditar["puntos"] ?? "0"); ?>">
-                </div>
+            <div>
+                <label for="puntos">Puntos</label>
+                <input type="number" id="puntos" name="puntos" min="0"
+                       value="<?php echo htmlspecialchars($clienteEditar["puntos"] ?? "0"); ?>">
+            </div>
 
+            <div class="form-boton">
+                <button type="submit">
+                    <?php echo $clienteEditar ? "Actualizar Cliente" : "Registrar Cliente"; ?>
+                </button>
+            </div>
+
+            <?php if ($clienteEditar): ?>
                 <div class="form-boton">
-                    <button type="submit">
-                        <?php echo $clienteEditar ? "Actualizar Cliente" : "Registrar Cliente"; ?>
-                    </button>
+                    <a href="clientes.php" class="btn-secundario">Cancelar edición</a>
                 </div>
+            <?php endif; ?>
 
-                <?php if ($clienteEditar): ?>
-                    <div class="form-boton">
-                        <a href="clientes.php" class="btn-secundario">Cancelar edición</a>
-                    </div>
-                <?php endif; ?>
+        </form>
 
-            </form>
+    </section>
 
-        </section>
+    <section class="panel panel-busqueda">
 
-        <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Buscar Cliente</h2>
+                <p>Filtre huéspedes por nombre, apellido o documento.</p>
+            </div>
+        </div>
 
-            <h2>Buscar Cliente</h2>
+        <form method="GET" action="clientes.php" class="busqueda-form">
 
-            <form method="GET" action="clientes.php" class="busqueda-form">
+            <input type="text" id="buscar" name="buscar"
+                   placeholder="Buscar por nombre, apellido o DNI"
+                   value="<?php echo htmlspecialchars($buscar); ?>">
 
-                <input type="text" name="buscar" placeholder="Buscar por nombre, apellido o DNI"
-                       value="<?php echo htmlspecialchars($buscar); ?>">
+            <button type="submit">Buscar</button>
 
-                <button type="submit">Buscar</button>
+            <a href="clientes.php" class="btn-secundario">Limpiar</a>
 
-                <a href="clientes.php" class="btn-secundario">Limpiar</a>
+        </form>
 
-            </form>
+    </section>
 
-        </section>
+    <section class="panel">
 
-        <section class="panel">
+        <div class="panel-header">
+            <div>
+                <h2>Lista de Clientes</h2>
+                <p>Clientes registrados en el sistema hotelero.</p>
+            </div>
+        </div>
 
-            <h2>Lista de Clientes</h2>
+        <div class="tabla-responsive">
 
             <table>
                 <thead>
@@ -218,7 +238,7 @@ require_once "app/views/includes/sidebar.php";
                                         <form action="app/controllers/ClienteController.php"
                                               method="POST"
                                               class="form-inline"
-                                              onsubmit="return confirm('¿Desea desactivar este cliente?');">
+                                              data-confirm="¿Desea desactivar este cliente?">
 
                                             <input type="hidden" name="accion" value="eliminar">
                                             <input type="hidden" name="id_cliente" value="<?php echo $cliente["id_cliente"]; ?>">
@@ -233,7 +253,8 @@ require_once "app/views/includes/sidebar.php";
 
                                         <form action="app/controllers/ClienteController.php"
                                               method="POST"
-                                              class="form-inline">
+                                              class="form-inline"
+                                              data-confirm="¿Desea reactivar este cliente?">
 
                                             <input type="hidden" name="accion" value="reactivar">
                                             <input type="hidden" name="id_cliente" value="<?php echo $cliente["id_cliente"]; ?>">
@@ -263,8 +284,10 @@ require_once "app/views/includes/sidebar.php";
                 </tbody>
             </table>
 
-        </section>
+        </div>
 
-    </main>
+    </section>
+
+</main>
 
 <?php require_once "app/views/includes/footer.php"; ?>

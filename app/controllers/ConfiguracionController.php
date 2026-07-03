@@ -14,13 +14,30 @@ if ($_SESSION["rol"] !== "Administrador") {
 
 require_once "../config/database.php";
 
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../../configuracion.php?mensaje=error");
+    exit;
+}
+
+function redirigirConfiguracion($mensaje)
+{
+    header("Location: ../../configuracion.php?mensaje=" . $mensaje);
+    exit;
+}
+
+function horaValida($hora)
+{
+    return preg_match("/^([01][0-9]|2[0-3]):[0-5][0-9]$/", $hora);
+}
+
 $accion = $_POST["accion"] ?? "";
+
+$monedasPermitidas = ["PEN", "USD"];
 
 try {
 
     if ($accion === "actualizar") {
 
-        // Obtener y limpiar los datos enviados desde el formulario
         $nombre_hotel = trim($_POST["nombre_hotel"] ?? "");
         $moneda = trim($_POST["moneda"] ?? "");
         $impuesto = floatval($_POST["impuesto"] ?? 0);
@@ -28,22 +45,20 @@ try {
         $hora_checkout = trim($_POST["hora_checkout"] ?? "");
         $politica_cancelacion = trim($_POST["politica_cancelacion"] ?? "");
 
-        $monedasPermitidas = ["PEN", "USD"];
-
         if (
             $nombre_hotel === "" ||
-            !in_array($moneda, $monedasPermitidas) ||
+            !in_array($moneda, $monedasPermitidas, true) ||
             $impuesto < 0 ||
             $impuesto > 100 ||
             $hora_checkin === "" ||
             $hora_checkout === "" ||
+            !horaValida($hora_checkin) ||
+            !horaValida($hora_checkout) ||
             $politica_cancelacion === ""
         ) {
-            header("Location: ../../configuracion.php?mensaje=error");
-            exit;
+            redirigirConfiguracion("error");
         }
 
-        // Actualizar los parámetros generales del hotel
         $sql = "UPDATE parametros_hotel
                 SET nombre_hotel = :nombre_hotel,
                     moneda = :moneda,
@@ -64,15 +79,13 @@ try {
             ":politica_cancelacion" => $politica_cancelacion
         ]);
 
-        header("Location: ../../configuracion.php?mensaje=actualizado");
-        exit;
+        redirigirConfiguracion("actualizado");
     }
 
-    header("Location: ../../configuracion.php?mensaje=error");
-    exit;
+    redirigirConfiguracion("error");
 
 } catch (PDOException $e) {
 
-    header("Location: ../../configuracion.php?mensaje=error");
-    exit;
+    redirigirConfiguracion("error");
+
 }

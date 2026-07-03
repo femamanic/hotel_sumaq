@@ -40,6 +40,21 @@ if ($buscar !== "") {
 
 $habitaciones = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+$habitacionesPorPiso = [];
+
+foreach ($habitaciones as $habitacion) {
+    $numeroHabitacion = (string) $habitacion["numero"];
+    $piso = substr($numeroHabitacion, 0, 1);
+
+    if ($piso === "") {
+        $piso = "Sin piso";
+    }
+
+    $habitacionesPorPiso[$piso][] = $habitacion;
+}
+
+ksort($habitacionesPorPiso);
+
 $totalHabitaciones = $pdo->query("SELECT COUNT(*) FROM habitaciones")->fetchColumn();
 $totalDisponibles = $pdo->query("SELECT COUNT(*) FROM habitaciones WHERE estado = 'Disponible'")->fetchColumn();
 $totalOcupadas = $pdo->query("SELECT COUNT(*) FROM habitaciones WHERE estado = 'Ocupada'")->fetchColumn();
@@ -48,8 +63,8 @@ $totalMantenimiento = $pdo->query("SELECT COUNT(*) FROM habitaciones WHERE estad
 $rol = $_SESSION["rol"];
 $nombreUsuario = $_SESSION["nombre"];
 
-require_once "app/views/includes/sidebar.php";
 require_once "app/views/includes/header.php";
+require_once "app/views/includes/sidebar.php";
 
 ?>
 
@@ -122,14 +137,14 @@ require_once "app/views/includes/header.php";
             <?php endif; ?>
 
             <div>
-                <label>Número</label>
-                <input type="text" name="numero" required
-                       value="<?php echo htmlspecialchars($habitacionEditar["numero"] ?? ""); ?>">
+                <label for="numero">Número</label>
+                <input type="text" id="numero" name="numero" required
+                        value="<?php echo htmlspecialchars($habitacionEditar["numero"] ?? ""); ?>">
             </div>
 
             <div>
-                <label>Tipo</label>
-                <select name="tipo" required>
+                <label for="tipo">Tipo</label>
+                <select id="tipo" name="tipo" required>
                     <?php
                     $tipoActual = $habitacionEditar["tipo"] ?? "";
                     $tipos = ["Simple", "Doble", "Matrimonial", "Suite"];
@@ -143,20 +158,20 @@ require_once "app/views/includes/header.php";
             </div>
 
             <div>
-                <label>Capacidad</label>
-                <input type="number" name="capacidad" min="1" required
+                <label for="capacidad">Capacidad</label>
+                <input type="number" id="capacidad" name="capacidad" min="1" required
                        value="<?php echo htmlspecialchars($habitacionEditar["capacidad"] ?? "1"); ?>">
             </div>
 
             <div>
-                <label>Precio por noche</label>
-                <input type="number" name="precio_noche" step="0.01" min="0" required
+                <label for="precio_noche">Precio por noche</label>
+                <input type="number" id="precio_noche" name="precio_noche" step="0.01" min="0" required
                        value="<?php echo htmlspecialchars($habitacionEditar["precio_noche"] ?? "0.00"); ?>">
             </div>
 
             <div>
-                <label>Estado</label>
-                <select name="estado" required>
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" required>
                     <?php
                     $estadoActual = $habitacionEditar["estado"] ?? "Disponible";
                     $estados = ["Disponible", "Ocupada", "Reservada", "Limpieza", "Mantenimiento"];
@@ -191,7 +206,7 @@ require_once "app/views/includes/header.php";
 
         <form method="GET" action="habitaciones.php" class="busqueda-form">
 
-            <input type="text" name="buscar" placeholder="Buscar por número, tipo o estado"
+            <input type="text" id="buscar" name="buscar" placeholder="Buscar por número, tipo o estado"
                    value="<?php echo htmlspecialchars($buscar); ?>">
 
             <button type="submit">Buscar</button>
@@ -202,117 +217,158 @@ require_once "app/views/includes/header.php";
 
     </section>
 
-    <section class="panel">
+    <section class="panel habitaciones-panel">
 
-        <h2>Lista de Habitaciones</h2>
+        <div class="habitaciones-encabezado">
+            <h2>Vista de Habitaciones</h2>
+            <p>Distribución visual por piso, estado y disponibilidad.</p>
+        </div>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Número</th>
-                    <th>Tipo</th>
-                    <th>Capacidad</th>
-                    <th>Precio</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                </tr>
-            </thead>
+        <?php if (count($habitacionesPorPiso) > 0): ?>
 
-            <tbody>
+            <?php foreach ($habitacionesPorPiso as $piso => $listaHabitaciones): ?>
 
-            <?php if (count($habitaciones) > 0): ?>
+                <section class="piso-seccion">
 
-                <?php foreach ($habitaciones as $habitacion): ?>
+                    <h2 class="piso-titulo">PISO <?php echo htmlspecialchars($piso); ?></h2>
 
-                    <tr>
-                        <td><?php echo $habitacion["id_habitacion"]; ?></td>
+                    <div class="habitaciones-grid">
 
-                        <td><?php echo htmlspecialchars($habitacion["numero"]); ?></td>
+                        <?php foreach ($listaHabitaciones as $habitacion): ?>
 
-                        <td><?php echo htmlspecialchars($habitacion["tipo"]); ?></td>
-
-                        <td><?php echo htmlspecialchars($habitacion["capacidad"]); ?></td>
-
-                        <td>S/ <?php echo number_format($habitacion["precio_noche"], 2); ?></td>
-
-                        <td>
                             <?php
-                            $claseEstado = strtolower($habitacion["estado"]);
+                                $estadoOriginal = $habitacion["estado"];
+                                $estadoClase = strtolower(str_replace(" ", "", $estadoOriginal));
+
+                                $icono = "🛏️";
+
+                                if ($estadoOriginal === "Disponible") {
+                                    $icono = "✅";
+                                } elseif ($estadoOriginal === "Ocupada") {
+                                    $icono = "🛏️";
+                                } elseif ($estadoOriginal === "Reservada") {
+                                    $icono = "📌";
+                                } elseif ($estadoOriginal === "Limpieza") {
+                                    $icono = "🧹";
+                                } elseif ($estadoOriginal === "Mantenimiento") {
+                                    $icono = "🛠️";
+                                }
                             ?>
 
-                            <span class="estado <?php echo $claseEstado; ?>">
-                                <?php echo htmlspecialchars($habitacion["estado"]); ?>
-                            </span>
-                        </td>
+                            <article class="habitacion-card">
 
-                        <td>
-                            <a class="btn-tabla editar"
-                               href="habitaciones.php?editar=<?php echo $habitacion["id_habitacion"]; ?>">
-                                Editar
-                            </a>
+                                <div class="habitacion-card-header">
 
-                            <form action="app/controllers/HabitacionController.php"
-                                  method="POST"
-                                  class="form-inline">
+                                    <div class="habitacion-info">
+                                        <h3>NRO: <?php echo htmlspecialchars($habitacion["numero"]); ?></h3>
+                                        <p>Tipo: <?php echo htmlspecialchars($habitacion["tipo"]); ?></p>
+                                        <small>Capacidad: <?php echo htmlspecialchars($habitacion["capacidad"]); ?> persona(s)</small>
+                                    </div>
 
-                                <input type="hidden" name="accion" value="cambiar_estado">
-                                <input type="hidden" name="id_habitacion" value="<?php echo $habitacion["id_habitacion"]; ?>">
-                                <input type="hidden" name="estado" value="Disponible">
+                                    <div class="habitacion-icono <?php echo $estadoClase; ?>">
+                                        <?php echo $icono; ?>
+                                    </div>
 
-                                <button type="submit" class="btn-tabla disponible">
-                                    Disponible
-                                </button>
+                                </div>
 
-                            </form>
+                                <div class="habitacion-estado <?php echo $estadoClase; ?>">
+                                    <?php echo htmlspecialchars($estadoOriginal); ?>
+                                </div>
 
-                            <form action="app/controllers/HabitacionController.php"
-                                  method="POST"
-                                  class="form-inline">
+                                <div class="habitacion-card-footer">
 
-                                <input type="hidden" name="accion" value="cambiar_estado">
-                                <input type="hidden" name="id_habitacion" value="<?php echo $habitacion["id_habitacion"]; ?>">
-                                <input type="hidden" name="estado" value="Limpieza">
+                                    <div class="habitacion-precio">
+                                        S/ <?php echo number_format($habitacion["precio_noche"], 2); ?>
+                                    </div>
 
-                                <button type="submit" class="btn-tabla limpieza">
-                                    Limpieza
-                                </button>
+                                    <div class="habitacion-acciones">
+                                        <a class="btn-card"
+                                        href="habitaciones.php?editar=<?php echo $habitacion["id_habitacion"]; ?>">
+                                            Editar
+                                        </a>
 
-                            </form>
+                                        <?php if ($estadoOriginal === "Disponible"): ?>
+                                            <a class="btn-card"
+                                            href="reservas.php">
+                                                Reservar
+                                            </a>
+                                        <?php else: ?>
+                                            <button type="button" class="btn-card deshabilitado" disabled>
+                                                Reservar
+                                            </button>
+                                        <?php endif; ?>
+                                    </div>
 
-                            <form action="app/controllers/HabitacionController.php"
-                                  method="POST"
-                                  class="form-inline"
-                                  onsubmit="return confirm('¿Enviar esta habitación a mantenimiento?');">
+                                </div>
 
-                                <input type="hidden" name="accion" value="mantenimiento">
-                                <input type="hidden" name="id_habitacion" value="<?php echo $habitacion["id_habitacion"]; ?>">
+                                <div class="habitacion-admin-actions">
 
-                                <button type="submit" class="btn-tabla mantenimiento">
-                                    Mantenimiento
-                                </button>
+                                    <form action="app/controllers/HabitacionController.php"
+                                        method="POST"
+                                        class="form-inline"
+                                        data-confirm="¿Cambiar esta habitación a disponible?">
 
-                            </form>
-                        </td>
-                    </tr>
+                                        <input type="hidden" name="accion" value="cambiar_estado">
+                                        <input type="hidden" name="id_habitacion" value="<?php echo $habitacion["id_habitacion"]; ?>">
+                                        <input type="hidden" name="estado" value="Disponible">
 
-                <?php endforeach; ?>
+                                        <button type="submit" class="btn-mini disponible">
+                                            Disponible
+                                        </button>
 
-            <?php else: ?>
+                                    </form>
 
-                <tr>
-                    <td colspan="7" class="texto-centro">
-                        No se encontraron habitaciones registradas.
-                    </td>
-                </tr>
+                                    <form action="app/controllers/HabitacionController.php"
+                                        method="POST"
+                                        class="form-inline"
+                                        data-confirm="¿Cambiar esta habitación a limpieza?">
 
-            <?php endif; ?>
+                                        <input type="hidden" name="accion" value="cambiar_estado">
+                                        <input type="hidden" name="id_habitacion" value="<?php echo $habitacion["id_habitacion"]; ?>">
+                                        <input type="hidden" name="estado" value="Limpieza">
 
-            </tbody>
-        </table>
+                                        <button type="submit" class="btn-mini limpieza">
+                                            Limpieza
+                                        </button>
+
+                                    </form>
+
+                                    <form action="app/controllers/HabitacionController.php"
+                                        method="POST"
+                                        class="form-inline"
+                                        data-confirm="¿Enviar esta habitación a mantenimiento?">
+
+                                        <input type="hidden" name="accion" value="mantenimiento">
+                                        <input type="hidden" name="id_habitacion" value="<?php echo $habitacion["id_habitacion"]; ?>">
+
+                                        <button type="submit" class="btn-mini mantenimiento">
+                                            Mantenimiento
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </article>
+
+                        <?php endforeach; ?>
+
+                    </div>
+
+                </section>
+
+            <?php endforeach; ?>
+
+        <?php else: ?>
+
+            <p class="texto-centro">
+                No se encontraron habitaciones registradas.
+            </p>
+
+        <?php endif; ?>
 
     </section>
 
 </main>
 
-<?php require_once "app/views/includes/footer.php"; ?>>
+<?php require_once "app/views/includes/footer.php"; ?>

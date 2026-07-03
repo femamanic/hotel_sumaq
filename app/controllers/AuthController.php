@@ -4,8 +4,13 @@ session_start();
 
 require_once "../config/database.php";
 
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    header("Location: ../../index.php");
+    exit;
+}
+
 $usuario = trim($_POST["usuario"] ?? "");
-$clave = trim($_POST["clave"] ?? "");
+$clave = $_POST["clave"] ?? "";
 
 if ($usuario === "" || $clave === "") {
     header("Location: ../../index.php?error=campos");
@@ -25,11 +30,18 @@ $sql = "SELECT
         LIMIT 1";
 
 $stmt = $pdo->prepare($sql);
-$stmt->execute([":usuario" => $usuario]);
+$stmt->execute([
+    ":usuario" => $usuario
+]);
 
 $datos = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if ($datos && $datos["estado"] === "Activo" && password_verify($clave, $datos["clave"])) {
+if (
+    $datos &&
+    $datos["estado"] === "Activo" &&
+    password_verify($clave, $datos["clave"])
+) {
+    session_regenerate_id(true);
 
     $_SESSION["id_usuario"] = $datos["id_usuario"];
     $_SESSION["nombre"] = $datos["nombre"];
@@ -38,10 +50,7 @@ if ($datos && $datos["estado"] === "Activo" && password_verify($clave, $datos["c
 
     header("Location: ../../dashboard.php");
     exit;
-
-} else {
-
-    header("Location: ../../index.php?error=credenciales");
-    exit;
-
 }
+
+header("Location: ../../index.php?error=credenciales");
+exit;

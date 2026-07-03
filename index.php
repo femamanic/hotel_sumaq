@@ -18,13 +18,39 @@ $error = $_GET["error"] ?? "";
 </head>
 <body class="login-body">
 
-    <div class="login-container">
+    <main class="login-wrapper">
 
-        <div class="login-card">
+        <section class="login-brand">
+
+            <div class="brand-logo">
+                <div class="brand-icon">▌▌</div>
+
+                <div>
+                    <span>HOTEL</span>
+                    <h1>SUMAQ</h1>
+                </div>
+            </div>
+
+            <h2>Sistema de Gestión Hotelera</h2>
+
+            <p>
+                Plataforma interna para administrar clientes, habitaciones,
+                reservas, pagos, empleados y reportes del hotel.
+            </p>
+
+            <div class="brand-info">
+                <span>Gestión segura</span>
+                <span>Acceso por roles</span>
+                <span>Administración hotelera</span>
+            </div>
+
+        </section>
+
+        <section class="login-card">
 
             <div class="login-logo">
-                <h1>Hotel Sumaq</h1>
-                <p>Sistema de Gestión Hotelera</p>
+                <h1>Iniciar sesión</h1>
+                <p>Ingrese sus credenciales para acceder al sistema</p>
             </div>
 
             <?php if ($error == "credenciales"): ?>
@@ -39,23 +65,47 @@ $error = $_GET["error"] ?? "";
                 </div>
             <?php endif; ?>
 
-            <form action="app/controllers/AuthController.php" method="POST">
+            <form action="app/controllers/AuthController.php" method="POST" class="login-form">
 
-                <label>Usuario</label>
-                <input type="text" name="usuario" placeholder="Ingrese su usuario">
+                <div class="campo-login">
+                    <label for="usuario">Usuario</label>
+                    <input 
+                        type="text" 
+                        id="usuario"
+                        name="usuario" 
+                        placeholder="Ingrese su usuario"
+                        autocomplete="username"
+                        required
+                    >
+                </div>
 
-                <label>Contraseña</label>
-                <input type="password" name="clave" placeholder="Ingrese su contraseña">
+                <div class="campo-login">
+                    <label for="clave">Contraseña</label>
+                    <input 
+                        type="password" 
+                        id="clave"
+                        name="clave" 
+                        placeholder="Ingrese su contraseña"
+                        autocomplete="current-password"
+                        required
+                    >
+                </div>
 
-                <button type="submit">
-                    Iniciar sesión
+                <button type="submit" class="btn-login">
+                    Acceder al sistema
                 </button>
 
             </form>
 
-        </div>
+            <p class="login-nota">
+                Acceso permitido solo para personal autorizado.
+            </p>
 
-    </div>
+        </section>
+
+    </main>
+
+    <script src="public/js/app.js"></script>
 
 </body>
 </html>
